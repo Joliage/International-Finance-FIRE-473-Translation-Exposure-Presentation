@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIRE 473 · Chapter 11 — Translation Exposure</title>
+<style>
+/* ============================================================
+   FIRE 473 · CHAPTER 11 — TRANSLATION EXPOSURE
+   Theme: OCEAN #016064  ·  Fixed 1320×742 artboard
+   ============================================================ */
+:root{
+  --ocean:#016064;          /* primary brand */
+  --ocean-deep:#013a3d;
+  --ocean-night:#04282b;    /* dark slide base */
+  --ocean-abyss:#021a1c;
+  --teal:#0a7e83;
+  --teal-mid:#178a8f;
+  --teal-bright:#2bb3b8;    /* bright lines / accents */
+  --teal-glow:#6fd6da;
+  --foam:#e3f1f1;           /* pale panel */
+  --foam-2:#eef7f7;
+  --foam-3:#f4fafa;
+  --paper:#ffffff;
+  --ink:#0c2426;            /* body text */
+  --ink-soft:#3c5658;
+  --ink-faint:#6d8688;
+  --line:#cfe3e3;
+  --gold:#e9a93c;           /* key-number accent */
+  --gold-deep:#c4831f;
+  --gold-pale:#fbeccb;
+  --coral:#e0604c;          /* loss / short / warning */
+  --coral-pale:#fbe4df;
+  --sea:#1f9e72;            /* gain / long / positive */
+  --sea-pale:#dcf2e8;
+  --sky:#4ba8cf;
+  --shadow:rgba(2,40,42,.16);
+  --mono:"SF Mono",ui-monospace,"Cascadia Code","JetBrains Mono",Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#03191b;font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+
+/* ---------- stage + artboard scaling ---------- */
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(120% 120% at 50% 0%,#0a3236 0%,#04282b 46%,#021a1c 100%);}
+#deck{position:relative;width:1320px;height:742px;transform-origin:center center;
+  border-radius:14px;overflow:hidden;box-shadow:0 30px 80px -20px rgba(0,0,0,.7),0 0 0 1px rgba(111,214,218,.08);}
+
+/* ---------- slide base ---------- */
+.slide{position:absolute;inset:0;background:linear-gradient(160deg,#f4fafa 0%,#e9f4f4 100%);
+  color:var(--ink);display:none;}
+.slide.active{display:block}
+.pad{position:absolute;inset:0;padding:50px 60px 46px;display:flex;flex-direction:column}
+
+/* top current ribbon */
+.slide::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
+  background:linear-gradient(90deg,var(--ocean) 0%,var(--teal-bright) 50%,var(--gold) 100%);z-index:5}
+
+/* eyebrow */
+.eyebrow{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:13px;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--teal);font-weight:600;margin-bottom:14px}
+.eyebrow .chip{background:var(--ocean);color:#eafafa;padding:3px 9px;border-radius:5px;font-weight:700;letter-spacing:.1em}
+.eyebrow .dot{width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.eyebrow .muted{color:var(--ink-faint);letter-spacing:.14em}
+
+h1.title{font-family:var(--sans);font-weight:800;font-size:44px;line-height:1.04;letter-spacing:-.02em;color:var(--ocean-deep)}
+h2.title{font-family:var(--sans);font-weight:800;font-size:38px;line-height:1.06;letter-spacing:-.015em;color:var(--ocean-deep);margin-bottom:6px}
+h2.title .accent{color:var(--teal)}
+.lead{font-size:20px;line-height:1.5;color:var(--ink-soft);max-width:1040px}
+.lead b,.lead strong{color:var(--ocean-deep);font-weight:700}
+
+/* ---------- point lists (absolute markers — no grid stacking) ---------- */
+ul.pts{list-style:none;margin-top:8px}
+ul.pts li{position:relative;padding-left:34px;margin-bottom:14px;font-size:18.5px;line-height:1.46;color:var(--ink)}
+ul.pts li::before{content:"";position:absolute;left:4px;top:8px;width:11px;height:11px;border-radius:3px;
+  background:var(--teal-bright);box-shadow:0 0 0 4px rgba(43,179,184,.16);transform:rotate(45deg)}
+ul.pts li b{color:var(--ocean-deep);font-weight:700}
+ul.pts.gold li::before{background:var(--gold);box-shadow:0 0 0 4px rgba(233,169,60,.18)}
+
+/* numbered steps */
+ol.steps{list-style:none;counter-reset:s;margin-top:6px}
+ol.steps li{position:relative;padding-left:46px;margin-bottom:13px;font-size:18px;line-height:1.45}
+ol.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:-2px;width:30px;height:30px;
+  border-radius:8px;background:var(--ocean);color:#eafafa;font-family:var(--mono);font-weight:700;font-size:15px;
+  display:flex;align-items:center;justify-content:center}
+
+/* ---------- cards ---------- */
+.cards{display:flex;gap:18px;flex-wrap:wrap}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 22px;
+  box-shadow:0 8px 22px -16px var(--shadow);position:relative;overflow:hidden}
+.card .ic{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--teal)}
+.card h3{font-size:21px;color:var(--ocean-deep);font-weight:700;margin:6px 0 6px}
+.card p{font-size:16px;line-height:1.45;color:var(--ink-soft)}
+.card.accent{border-color:transparent;background:linear-gradient(155deg,var(--ocean) 0%,var(--ocean-deep) 100%);color:#dff2f2}
+.card.accent .ic{color:var(--teal-glow)}
+.card.accent h3{color:#fff}
+.card.accent p{color:#cfe9e9}
+.card .edge{position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--gold)}
+
+/* ---------- pills / tags ---------- */
+.pill{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:13px;font-weight:600;
+  padding:5px 11px;border-radius:999px;letter-spacing:.04em}
+.pill.teal{background:var(--foam);color:var(--ocean-deep);border:1px solid var(--line)}
+.pill.gold{background:var(--gold-pale);color:var(--gold-deep);border:1px solid #efd9a6}
+.pill.coral{background:var(--coral-pale);color:#b23d2c;border:1px solid #f1c4bb}
+.pill.sea{background:var(--sea-pale);color:#177a57;border:1px solid #b8e3cf}
+
+/* ---------- key number ---------- */
+.kpi{font-family:var(--mono);font-weight:700;color:var(--ocean-deep);line-height:1}
+.kpi .u{font-size:.5em;color:var(--ink-faint);font-weight:600;letter-spacing:.05em}
+.loss{color:var(--coral)!important}.gain{color:var(--sea)!important}
+
+/* ---------- ledger / exhibit tables ---------- */
+table.ledger{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:14.5px}
+table.ledger caption{caption-side:top;text-align:left;font-family:var(--sans);font-weight:700;color:var(--ocean-deep);
+  font-size:15px;margin-bottom:7px}
+table.ledger th{background:var(--ocean);color:#eafafa;font-weight:600;text-align:right;padding:8px 12px;font-size:13px;letter-spacing:.02em}
+table.ledger th:first-child{text-align:left;border-top-left-radius:8px}
+table.ledger th:last-child{border-top-right-radius:8px}
+table.ledger td{padding:7px 12px;text-align:right;border-bottom:1px solid var(--line);color:var(--ink)}
+table.ledger td:first-child{text-align:left;color:var(--ink-soft);font-family:var(--sans);font-size:14px}
+table.ledger tr.tot td{font-weight:700;color:var(--ocean-deep);border-top:2px solid var(--ocean);border-bottom:none;background:var(--foam-2)}
+table.ledger tr.sub td{background:var(--foam-3)}
+table.ledger .hl{color:var(--gold-deep);font-weight:700}
+
+/* ---------- two col ---------- */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px;flex:1;min-height:0}
+.two.wide-l{grid-template-columns:1.25fr 1fr}
+.two.wide-r{grid-template-columns:1fr 1.4fr}
+.colhead{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--teal);font-weight:700;margin-bottom:10px}
+
+/* ================= TOOL CONSOLE ================= */
+.console{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--paper);
+  border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 14px 34px -22px var(--shadow);margin-top:6px}
+.console-bar{display:flex;align-items:center;gap:10px;padding:11px 18px;
+  background:linear-gradient(90deg,var(--ocean) 0%,var(--ocean-deep) 100%);color:#eafafa}
+.console-bar .lamp{width:10px;height:10px;border-radius:50%;background:var(--teal-glow);box-shadow:0 0 8px var(--teal-glow)}
+.console-bar .name{font-weight:700;font-size:15px;letter-spacing:.01em}
+.console-bar .tag{margin-left:auto;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+  background:rgba(255,255,255,.14);padding:4px 10px;border-radius:6px;color:#dff2f2}
+.console-bar .hint{font-family:var(--mono);font-size:11.5px;color:#bfe6e6;letter-spacing:.06em}
+.console-body{flex:1;min-height:0;display:flex;background:var(--foam-3)}
+.console-controls{width:340px;flex:none;padding:18px 20px;background:var(--paper);border-right:1px solid var(--line);
+  overflow:auto;display:flex;flex-direction:column;gap:14px}
+.console-stage{flex:1;min-height:0;position:relative;padding:16px;display:flex;flex-direction:column;gap:10px}
+
+/* control atoms */
+.ctl{display:flex;flex-direction:column;gap:7px}
+.ctl label{font-size:13.5px;font-weight:700;color:var(--ocean-deep);display:flex;justify-content:space-between;align-items:baseline}
+.ctl label .v{font-family:var(--mono);color:var(--gold-deep);font-size:14px;background:var(--gold-pale);padding:1px 8px;border-radius:5px}
+.ctl .sub{font-size:11.5px;color:var(--ink-faint);margin-top:-2px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:3px;
+  background:linear-gradient(90deg,var(--teal-bright) var(--fill,50%),var(--line) var(--fill,50%));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:var(--ocean);border:3px solid #fff;box-shadow:0 2px 6px var(--shadow);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--ocean);border:3px solid #fff;cursor:pointer}
+
+.segbtns{display:flex;gap:6px;background:var(--foam);padding:4px;border-radius:10px;border:1px solid var(--line)}
+.segbtns button{flex:1;border:none;background:transparent;padding:8px 6px;border-radius:7px;font-weight:700;font-size:13.5px;
+  color:var(--ink-soft);cursor:pointer;transition:.15s}
+.segbtns button.on{background:var(--ocean);color:#fff;box-shadow:0 4px 10px -4px var(--shadow)}
+
+.btn{border:none;border-radius:9px;padding:10px 14px;font-weight:700;font-size:14px;cursor:pointer;transition:.15s}
+.btn.primary{background:var(--ocean);color:#fff}.btn.primary:hover{background:var(--ocean-deep)}
+.btn.ghost{background:var(--foam);color:var(--ocean-deep);border:1px solid var(--line)}.btn.ghost:hover{background:var(--foam-2)}
+.btn.gold{background:var(--gold);color:#3a2a08}.btn.gold:hover{background:var(--gold-deep);color:#fff}
+
+.readout{background:var(--ocean-night);border-radius:12px;padding:14px 16px;color:#dff2f2}
+.readout .rk{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-glow)}
+.readout .rv{font-family:var(--mono);font-size:30px;font-weight:700;color:#fff;line-height:1.05;margin-top:3px}
+.readout .rs{font-size:12.5px;color:#a9d4d4;margin-top:4px}
+
+.tool-note{font-size:12.5px;color:var(--ink-faint);line-height:1.4}
+.tool-note b{color:var(--ink-soft)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-soft);font-family:var(--mono)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+canvas.viz{width:100%;height:100%;display:block;border-radius:10px}
+.stage-wrap{flex:1;min-height:0;background:#fff;border:1px solid var(--line);border-radius:12px;position:relative;overflow:hidden}
+
+/* clickable entity (tool 1) */
+.entity{cursor:pointer;transition:.15s}
+
+/* ---------- footer ---------- */
+.foot{position:absolute;left:60px;right:60px;bottom:18px;display:flex;align-items:center;justify-content:space-between;
+  font-family:var(--mono);font-size:12px;color:var(--ink-faint);letter-spacing:.04em;z-index:4}
+.foot .l{display:flex;align-items:center;gap:10px}
+.foot .l .sq{width:9px;height:9px;border-radius:2px;background:var(--ocean)}
+
+/* ================= DARK / SECTION SLIDES ================= */
+.slide.dark{background:radial-gradient(130% 130% at 18% 0%,#0a4145 0%,#04282b 55%,#021a1c 100%);color:#dff2f2}
+.slide.dark::before{opacity:.9}
+.slide.dark h1.title,.slide.dark h2.title{color:#fff}
+.slide.dark .lead{color:#bfe0e0}
+.slide.dark .eyebrow{color:var(--teal-glow)}
+.slide.dark .eyebrow .chip{background:var(--gold);color:#3a2a08}
+.slide.dark .eyebrow .muted{color:#8fb6b6}
+.snum{position:absolute;right:54px;top:40px;font-family:var(--mono);font-weight:800;font-size:150px;color:rgba(111,214,218,.10);line-height:.8;letter-spacing:-.04em}
+.sec-big{font-family:var(--sans);font-weight:800;font-size:62px;line-height:1.02;letter-spacing:-.02em;color:#fff}
+.sec-big .em{color:var(--teal-glow)}
+.sec-rule{width:84px;height:5px;border-radius:3px;background:var(--gold);margin:20px 0 22px}
+.objs{list-style:none;margin-top:6px}
+.objs li{position:relative;padding-left:54px;margin-bottom:16px;font-size:19px;line-height:1.4;color:#cfe9e9}
+.objs li .n{position:absolute;left:0;top:-2px;font-family:var(--mono);font-weight:700;font-size:15px;color:#3a2a08;
+  background:var(--teal-glow);width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.objs li b{color:#fff;font-weight:700}
+
+/* title slide bits */
+.brandrow{display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:14px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--teal-glow);font-weight:600}
+.brandrow .bar{width:46px;height:3px;background:var(--gold)}
+.tquote{font-family:var(--serif);font-style:italic;font-size:30px;line-height:1.34;color:#eafafa;max-width:880px}
+.tquote .src{display:block;font-family:var(--mono);font-style:normal;font-size:14px;color:#8fb6b6;margin-top:14px;letter-spacing:.06em}
+
+/* glossary chips */
+.gloss{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}
+.gterm{position:relative;padding-left:16px}
+.gterm::before{content:"";position:absolute;left:0;top:5px;bottom:5px;width:4px;border-radius:2px;background:var(--teal-bright)}
+.gterm dt{font-weight:800;color:var(--ocean-deep);font-size:16px}
+.gterm dd{font-size:14.5px;color:var(--ink-soft);line-height:1.4;margin-top:2px}
+.slide.dark .gterm dt{color:#fff}.slide.dark .gterm dd{color:#bfe0e0}
+.slide.dark .gterm::before{background:var(--teal-glow)}
+
+/* misc helpers */
+.flow-eq{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-weight:700;color:var(--ocean-deep)}
+.flow-eq .box{background:var(--foam);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+.flow-eq .arr{color:var(--gold-deep)}
+.callout{background:linear-gradient(135deg,var(--gold-pale),#fff);border:1px solid #efd9a6;border-radius:12px;
+  padding:16px 20px;border-left:5px solid var(--gold)}
+.callout .k{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-deep);font-weight:700}
+.callout p{font-size:16.5px;color:var(--ink);line-height:1.45;margin-top:4px}
+.callout p b{color:var(--ocean-deep)}
+.spacer{flex:1}
+.row{display:flex;gap:16px;align-items:stretch}
+.grow{flex:1}
+
+/* =============== CHROME: progress, counter, controls, overview =============== */
+#progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--teal-bright),var(--gold));z-index:50;transition:width .25s}
+#counter{position:fixed;bottom:16px;right:18px;z-index:50;font-family:var(--mono);font-size:12px;color:#9fc7c7;
+  background:rgba(2,26,28,.72);border:1px solid rgba(111,214,218,.18);padding:6px 11px;border-radius:8px;cursor:pointer;backdrop-filter:blur(4px)}
+#counter b{color:#eafafa}
+#nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:8px}
+#nav button{width:38px;height:34px;border-radius:9px;border:1px solid rgba(111,214,218,.2);background:rgba(2,26,28,.72);
+  color:#cfe9e9;font-size:16px;cursor:pointer;backdrop-filter:blur(4px);transition:.15s}
+#nav button:hover{background:var(--ocean);color:#fff}
+#hint{position:fixed;bottom:18px;left:18px;z-index:50;font-family:var(--mono);font-size:11px;color:#7fa9a9;letter-spacing:.05em}
+
+#overview{position:fixed;inset:0;z-index:80;background:rgba(2,20,22,.96);backdrop-filter:blur(6px);
+  display:none;flex-direction:column;padding:30px 38px}
+#overview.show{display:flex}
+#overview h3{color:#eafafa;font-size:20px;font-weight:800;margin-bottom:4px}
+#overview p{color:#8fb6b6;font-family:var(--mono);font-size:12px;margin-bottom:16px}
+#ovgrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(6,1fr);gap:12px;align-content:start}
+.ovcard{background:#0a3236;border:1px solid rgba(111,214,218,.16);border-radius:10px;padding:11px 12px;cursor:pointer;
+  transition:.15s;min-height:74px;display:flex;flex-direction:column;gap:5px}
+.ovcard:hover{background:var(--ocean);border-color:var(--teal-glow);transform:translateY(-2px)}
+.ovcard .nn{font-family:var(--mono);font-size:11px;color:var(--teal-glow);font-weight:700}
+.ovcard .tt{font-size:12.5px;color:#dff2f2;line-height:1.25;font-weight:600}
+.ovcard.istool{border-color:rgba(233,169,60,.4)}
+.ovcard.istool .nn{color:var(--gold)}
+.ovclose{position:absolute;top:24px;right:34px;background:none;border:1px solid rgba(111,214,218,.3);color:#cfe9e9;
+  width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="stage"><div id="deck">
+
+<!-- 1 · TITLE -->
+<section class="slide dark active" data-ov="Title — Chapter 11">
+ <div class="pad">
+  <div class="brandrow"><span class="bar"></span>FIRE 473 · International Finance<span class="bar"></span></div>
+  <div class="snum">11</div>
+  <div class="spacer"></div>
+  <div class="eyebrow"><span class="chip">CHAPTER 11</span><span class="dot"></span><span class="muted">Eiteman · Stonehill · Moffett — 16th ed.</span></div>
+  <h1 class="title" style="font-size:72px">Translation<br>Exposure</h1>
+  <p class="lead" style="margin-top:18px;max-width:760px">When a multinational consolidates its foreign subsidiaries, every balance sheet and income statement must be re-expressed in one reporting currency. The act of <b style="color:#fff">restating across currencies</b> — translation — creates a gain or loss before a single dollar ever moves.</p>
+  <div class="spacer"></div>
+  <div class="row" style="gap:10px">
+   <span class="pill gold">◆ 10 live, no-code tools</span>
+   <span class="pill teal" style="background:rgba(255,255,255,.08);color:#cfe9e9;border-color:rgba(111,214,218,.2)">Aidan Corp · McDonald's · Electrolux</span>
+   <span class="pill teal" style="background:rgba(255,255,255,.08);color:#cfe9e9;border-color:rgba(111,214,218,.2)">Press O for the slide map</span>
+  </div>
+ </div>
+</section>
+
+<!-- 2 · QUOTE -->
+<section class="slide dark" data-ov="Opening quote">
+ <div class="pad" style="justify-content:center;align-items:flex-start">
+  <div class="eyebrow"><span class="chip">EPIGRAPH</span></div>
+  <div style="max-width:920px">
+   <div style="font-family:var(--serif);font-size:24px;color:var(--teal-glow);margin-bottom:10px">“</div>
+   <p class="tquote">What gets measured gets managed.
+     <span class="src">— Anonymous · the quiet thesis of an entire chapter on consolidation accounting</span></p>
+  </div>
+  <p class="lead" style="margin-top:34px;max-width:840px">Translation doesn't change the cash a subsidiary earns. It changes the <b style="color:#fff">number reported</b> for that cash. And because markets, lenders, bonuses, and covenants all react to reported numbers, the measurement itself becomes something management must steer.</p>
+ </div>
+</section>
+
+<!-- 3 · LEARNING OBJECTIVES -->
+<section class="slide dark" data-ov="Learning objectives 11.1–11.4">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">ROADMAP</span><span class="dot"></span><span class="muted">Four objectives</span></div>
+  <h2 class="title">What you'll be able to do</h2>
+  <div class="sec-rule"></div>
+  <ol class="objs" style="columns:1">
+   <li><span class="n">1</span><b>Describe</b> how consolidating a multinational's foreign entities creates translation exposure.</li>
+   <li><span class="n">2</span><b>Examine</b> the two major translation methods — current rate and temporal — and their theoretical and practical differences.</li>
+   <li><span class="n">3</span><b>Understand</b> how translation can alter the reported value of a firm.</li>
+   <li><span class="n">4</span><b>Explore</b> how to manage translation exposure — including how McDonald's uses cross-currency swaps to do it.</li>
+  </ol>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>FIRE 473 · International Finance</div><div>Chapter 11 · Translation Exposure</div></div>
+</section>
+
+<!-- 4 · TWO CATEGORIES -->
+<section class="slide" data-ov="Two categories of FX exposure">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">11.1</span><span class="dot"></span><span class="muted">Where translation fits</span></div>
+  <h2 class="title">Two kinds of foreign exchange exposure</h2>
+  <p class="lead">Every currency risk a multinational faces falls into one of two families. Translation exposure lives entirely on the <b>accounting</b> side.</p>
+  <div class="two" style="margin-top:20px">
+   <div class="card accent" style="display:flex;flex-direction:column">
+    <div class="ic">Family A — Accounting based</div>
+    <h3>Recorded by the accountants</h3>
+    <p>Driven by how transactions and statements are <b style="color:#fff">recorded and consolidated</b>, not by competitiveness.</p>
+    <div style="margin-top:14px;display:flex;flex-direction:column;gap:10px">
+     <div style="background:rgba(255,255,255,.1);border-radius:10px;padding:11px 14px"><b style="color:#fff">Transaction exposure</b><div style="color:#cfe9e9;font-size:14px">Foreign-currency contracts &amp; commitments · <i>Chapter 10</i></div></div>
+     <div style="background:rgba(233,169,60,.18);border-radius:10px;padding:11px 14px;border:1px solid rgba(233,169,60,.4)"><b style="color:#fff">Translation exposure</b><div style="color:#f4ddb0;font-size:14px">Restating subsidiary statements for consolidation · <b style="color:#fff">this chapter</b></div></div>
+    </div>
+   </div>
+   <div class="card" style="display:flex;flex-direction:column">
+    <div class="ic">Family B — Economic</div>
+    <h3>Felt by the business</h3>
+    <p>Driven by <b>competitiveness</b> — how rate moves change a firm's future cash flows and market position.</p>
+    <div style="margin-top:14px;background:var(--foam-2);border-radius:10px;padding:11px 14px"><b style="color:var(--ocean-deep)">Operating (economic) exposure</b><div style="color:var(--ink-soft);font-size:14px">Long-run value sensitivity to exchange rates · <i>Chapter 12</i></div></div>
+    <div class="callout" style="margin-top:auto">
+     <div class="k">The line that matters</div>
+     <p>Accounting exposures change the <b>numbers you report</b>. Economic exposure changes the <b>cash you earn</b>. Different problems, different cures.</p>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>11.1 Overview of Translation</div><div>4</div></div>
+</section>
+
+<!-- 5 · TRANSACTION VS TRANSLATION -->
+<section class="slide" data-ov="Transaction vs Translation">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">11.1</span><span class="dot"></span><span class="muted">Sibling exposures, opposite triggers</span></div>
+  <h2 class="title">Transaction <span class="accent">vs.</span> Translation</h2>
+  <div class="two" style="margin-top:16px">
+   <div class="card"><div class="edge"></div><div class="ic">Transaction exposure</div>
+    <h3>A deal waiting to settle</h3>
+    <p>Arises when the firm holds <b>foreign-currency-denominated contracts and commitments</b>. The value shifts between the date a deal is booked and the date it settles. Gains and losses hit <b>net income</b> as real cash events.</p>
+    <div style="margin-top:12px"><span class="pill teal">Source: contracts</span> <span class="pill teal">Cash: real</span> <span class="pill coral">Hits earnings</span></div>
+   </div>
+   <div class="card"><div class="edge" style="background:var(--teal-bright)"></div><div class="ic">Translation exposure</div>
+    <h3>A statement waiting to consolidate</h3>
+    <p>Arises because subsidiary statements — stated in foreign currency — <b>must be restated into the parent's reporting currency</b> to consolidate. It's the potential change in the parent's net worth and/or net income from rate moves since the last translation.</p>
+    <div style="margin-top:12px"><span class="pill teal">Source: consolidation</span> <span class="pill gold">Cash: often none</span> <span class="pill teal">Mostly equity</span></div>
+   </div>
+  </div>
+  <div class="callout" style="margin-top:18px">
+   <div class="k">Working definition</div>
+   <p><b>Translation exposure</b> = the potential for a change, positive or negative, in the parent's net worth and/or net income that results purely from a change in exchange rates since the last translation.</p>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>11.1 Overview of Translation</div><div>5</div></div>
+</section>
+
+<!-- 6 · WHAT IS TRANSLATION -->
+<section class="slide" data-ov="What translation is for">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">11.1</span><span class="dot"></span><span class="muted">Purpose &amp; audience</span></div>
+  <h2 class="title">Why firms translate in the first place</h2>
+  <p class="lead">The main job of translation is to build <b>consolidated financial statements</b> — one set of books, in one currency — for the people who depend on them.</p>
+  <div class="cards" style="margin-top:20px">
+   <div class="card" style="flex:1"><div class="ic">Audience 1</div><h3>External users</h3><p>Investors, creditors, and governments assess the risks, returns, and prospects of the whole enterprise from consolidated results.</p></div>
+   <div class="card" style="flex:1"><div class="ic">Audience 2</div><h3>Internal users</h3><p>Management evaluates subsidiary performance. Restating everyone into one currency makes comparison and evaluation possible.</p></div>
+   <div class="card accent" style="flex:1"><div class="ic">So translation is…</div><h3>Financial <i>and</i> managerial</h3><p>It shapes the numbers outsiders see <b style="color:#fff">and</b> the yardstick insiders are measured against.</p></div>
+  </div>
+  <div class="row" style="margin-top:20px;gap:14px;align-items:center">
+   <div class="flow-eq" style="font-size:17px"><span class="box">Subsidiary books<br><span style="font-size:12px;color:var(--ink-faint)">local currency</span></span><span class="arr">→ translate →</span><span class="box" style="background:var(--gold-pale);border-color:#efd9a6">Reporting currency<br><span style="font-size:12px;color:var(--gold-deep)">parent's currency</span></span><span class="arr">→ consolidate →</span><span class="box" style="background:var(--ocean);color:#eafafa;border-color:var(--ocean)">One set of books</span></div>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>11.1 Overview of Translation</div><div>6</div></div>
+</section>
+
+<!-- 7 · CONSOLIDATION ACCOUNTING -->
+<section class="slide" data-ov="Consolidation accounting">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">11.1</span><span class="dot"></span><span class="muted">The machine behind translation</span></div>
+  <h2 class="title">Consolidation accounting, briefly</h2>
+  <p class="lead"><b>Consolidation</b> combines the financial results of every subsidiary into one combined set for the parent. We're not here to detail the accounting — we're here for the <b>currency risk</b> it produces.</p>
+  <div class="row" style="margin-top:22px;gap:18px">
+   <div class="card" style="flex:1"><div class="ic">Statements that travel</div><h3>Income statement &amp; balance sheet</h3><p>Only these two are translated for consolidation. The consolidated <b>statement of cash flows</b> is rebuilt from the consolidated income statement and balance sheet — it isn't translated from each subsidiary.</p></div>
+   <div class="card" style="flex:1"><div class="ic">The risk that emerges</div><h3>One currency, many sources</h3><p>The moment foreign-currency statements are restated into the parent's currency, the parent's reported net worth and income become <b>sensitive to exchange rates</b>. That sensitivity is translation exposure.</p></div>
+  </div>
+  <div class="callout" style="margin-top:20px">
+   <div class="k">Focus for this chapter</div>
+   <p>Not <i>how</i> to consolidate, but <b>what currency translation does to the consolidated result</b> — and whether (and how) to manage it.</p>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>11.1 Overview of Translation</div><div>7</div></div>
+</section>
+
+<!-- 8 · MEET AIDAN -->
+<section class="slide" data-ov="Meet Aidan Corporation">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">EXHIBIT 11.1</span><span class="dot"></span><span class="muted">The running example</span></div>
+  <h2 class="title">Meet Aidan Corporation</h2>
+  <p class="lead">An <b>Irish</b> multinational, publicly traded on Euronext Dublin, reporting under IFRS. Its <b>reporting currency is the euro</b>. Three units sit beneath it — and they are not all treated the same.</p>
+  <div class="cards" style="margin-top:18px">
+   <div class="card" style="flex:1"><div class="edge" style="background:var(--ocean)"></div><div class="ic">🇮🇪 Domestic sub</div><h3>Aidan Ireland</h3><p>Keeps books in <b>euros</b>. Occasionally trades in foreign currency, booking ordinary FX gains/losses (Ch.10). Not a foreign entity.</p></div>
+   <div class="card" style="flex:1"><div class="edge" style="background:var(--gold)"></div><div class="ic">🇲🇾 Integrated sub</div><h3>Aidan Malaysia</h3><p>Books in <b>ringgit</b>, but imports euro-priced parts and prices off euro costs. An extension of the parent — an <b>integrated foreign entity</b>.</p></div>
+   <div class="card" style="flex:1"><div class="edge" style="background:var(--teal-bright)"></div><div class="ic">🇹🇷 Self-sustaining sub</div><h3>Aidan Turkey</h3><p>Books in <b>lira</b>; buys, sells, and prices in its own European market. Operates independently — a <b>distinct &amp; separable</b> operation.</p></div>
+  </div>
+  <p class="lead" style="margin-top:18px;font-size:17px">The next tool lets you click each unit to see <b>exactly</b> how Aidan must handle it — and previews the whole chapter in one screen.</p>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>11.1 Overview of Translation</div><div>8</div></div>
+</section>
+
+<!-- 9 · TOOL 1 -->
+<section class="slide" data-ov="◆ Tool — Consolidation Explorer" data-tool="t1">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">TOOL 01</span><span class="dot"></span><span class="muted">Consolidation &amp; Translation Explorer</span></div>
+  <div class="console">
+   <div class="console-bar"><span class="lamp"></span><span class="name">Consolidation &amp; Translation Explorer — Aidan Corporation</span><span class="hint">click an entity in the diagram</span><span class="tag">interactive</span></div>
+   <div class="console-body">
+    <div class="console-controls">
+     <div class="ctl"><label>Pick an entity</label><div class="sub">Each one is treated differently at consolidation.</div></div>
+     <div id="t1btns" style="display:flex;flex-direction:column;gap:8px"></div>
+     <div id="t1card" class="readout" style="background:var(--paper);border:1px solid var(--line);color:var(--ink)"></div>
+    </div>
+    <div class="console-stage">
+     <div class="stage-wrap" id="t1stage"></div>
+     <div class="legend" style="padding:0 2px"><span><i style="background:var(--ocean)"></i>No translation</span><span><i style="background:var(--gold)"></i>Remeasure → income</span><span><i style="background:var(--teal-bright)"></i>Translate → CTA (equity)</span></div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>Tool · Consolidation Explorer</div><div>9</div></div>
+</section>
+
+<!-- 10 · DEFINITIONS I -->
+<section class="slide" data-ov="Definitions: reporting & foreign entity">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">11.1</span><span class="dot"></span><span class="muted">Critical vocabulary · 1 of 2</span></div>
+  <h2 class="title">The words that decide everything</h2>
+  <div class="two" style="margin-top:14px">
+   <div class="card"><div class="ic">Reporting currency</div><h3>The single currency of the books</h3><p>The currency the reporting entity uses to prepare its statements and consolidate. For Aidan, the <b>euro</b>. Any other currency a group entity uses is a <b>foreign currency</b> — here, the ringgit and the lira.</p></div>
+   <div class="card"><div class="ic">Foreign entity</div><h3>A unit on different books</h3><p>Any distinct business preparing statements in a currency <b>other than</b> the reporting currency. For Aidan: <b>Malaysia and Turkey</b>. Ireland keeps euro books, so it is <b>not</b> a foreign entity and needs no translation.</p></div>
+  </div>
+  <div class="callout" style="margin-top:18px">
+   <div class="k">First fork</div>
+   <p>If a unit already keeps books in the reporting currency, you're done — <b>no translation</b>. Everything that follows is about the units that don't.</p>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>11.1 Overview of Translation</div><div>10</div></div>
+</section>
+
+<!-- 11 · DEFINITIONS II -->
+<section class="slide" data-ov="Definitions: distinct/separable & functional">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">11.1</span><span class="dot"></span><span class="muted">Critical vocabulary · 2 of 2</span></div>
+  <h2 class="title">Integrated, separable — and <span class="accent">functional</span></h2>
+  <div class="two wide-r" style="margin-top:14px">
+   <div class="card"><div class="ic">Distinct &amp; separable operation</div><h3>How tied to the parent?</h3><p><b>Integrated</b> entity = an extension of the parent (e.g. a foreign distributor of the parent's products). <b>Distinct / separable</b> = operates independently, little intracompany activity.</p>
+    <div style="margin-top:12px"><span class="pill gold">Malaysia → integrated</span> <span class="pill teal">Turkey → separable</span></div></div>
+   <div class="card accent"><div class="ic">Functional currency — the linchpin</div><h3>The currency of the primary economic environment in which the entity operates</h3><p>It may or may not match the country's currency. It's decided by economic reality — sourcing, pricing, sales, financing — <b style="color:#fff">not</b> by management preference.</p>
+    <div class="callout" style="margin-top:14px;background:rgba(233,169,60,.16);border-color:rgba(233,169,60,.4)"><div class="k">Why it's the linchpin</div><p style="color:#f4ddb0"><b style="color:#fff">Functional vs. reporting currency</b> decides the method, and the method decides where gains and losses land.</p></div></div>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>11.1 Overview of Translation</div><div>11</div></div>
+</section>
+
+<!-- 12 · FUNCTIONAL SURPRISE -->
+<section class="slide" data-ov="The functional-currency surprise">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">11.1</span><span class="dot"></span><span class="muted">A counter-intuitive case</span></div>
+  <h2 class="title">Aidan Malaysia's functional currency is the <span class="accent">euro</span></h2>
+  <p class="lead">Even though it operates in Malaysia and keeps books in ringgit, its <b>primary economic environment</b> is euro-driven.</p>
+  <div class="row" style="margin-top:20px;gap:16px">
+   <div class="card" style="flex:1"><div class="ic">The evidence</div><ul class="pts" style="margin-top:4px"><li>Buys the <b>majority of inputs</b> priced &amp; denominated in euros.</li><li>Sells products whose prices are <b>based on euro costs</b>.</li></ul></div>
+   <div class="card" style="flex:1"><div class="ic">The consequence</div><p style="font-size:17px;line-height:1.5">Functional currency (€) <b>equals</b> Aidan's reporting currency (€). So Malaysia's ringgit transactions are <b>remeasured</b>, not translated — and the differences run through <b style="color:var(--coral)">net income</b>.</p></div>
+  </div>
+  <div class="callout" style="margin-top:18px">
+   <div class="k">The lesson</div>
+   <p>Country ≠ functional currency. Read the <b>economics</b> of the unit — where it buys, prices, sells, and finances — before you choose a method.</p>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>11.1 Overview of Translation</div><div>12</div></div>
+</section>
+
+<!-- 13 · REMEASUREMENT VS TRANSLATION -->
+<section class="slide" data-ov="Remeasurement vs Translation">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">11.1</span><span class="dot"></span><span class="muted">Two procedures, one rule</span></div>
+  <h2 class="title">Remeasurement <span class="accent">or</span> Translation?</h2>
+  <p class="lead">The procedure for a given entity depends on a single comparison: <b>is its functional currency the same as the parent's reporting currency?</b></p>
+  <div class="two" style="margin-top:16px">
+   <div class="card"><div class="edge" style="background:var(--gold)"></div><div class="ic">Remeasurement</div><h3>Functional = reporting</h3><p>The entity expresses foreign-denominated transactions in its <b>functional currency</b> (which is the parent's currency). Aidan Malaysia: euro functional, so ringgit items are remeasured.</p>
+    <div class="callout" style="margin-top:12px;background:var(--coral-pale);border-color:#f1c4bb"><div class="k" style="color:#b23d2c">Where it lands</div><p>Changes flow into <b>consolidated net income</b> — treated like transaction gains/losses.</p></div></div>
+   <div class="card"><div class="edge" style="background:var(--teal-bright)"></div><div class="ic">Translation</div><h3>Functional ≠ reporting</h3><p>The entity keeps statements in its functional currency, then restates them into the reporting currency. Aidan Turkey: lira functional, euro reporting → translate.</p>
+    <div class="callout" style="margin-top:12px;background:var(--foam-2);border-color:var(--line)"><div class="k" style="color:var(--teal)">Where it lands</div><p>Changes accumulate in the <b>Cumulative Translation Adjustment (CTA)</b> — an equity account in other comprehensive income.</p></div></div>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>11.1 Overview of Translation</div><div>13</div></div>
+</section>
+
+<!-- 14 · WHY IT MATTERS -->
+<section class="slide" data-ov="Income vs CTA — why it matters">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">11.1</span><span class="dot"></span><span class="muted">The real significance today</span></div>
+  <h2 class="title">Earnings vs. equity — that's the whole game</h2>
+  <p class="lead">Both methods can produce a currency gain or loss. What differs is <b>where it shows up</b> — and that determines how loudly the market hears about it.</p>
+  <div class="row" style="margin-top:18px;gap:16px">
+   <div class="card" style="flex:1;border-color:#f1c4bb"><div class="ic" style="color:#b23d2c">Remeasurement → net income</div><h3>Loud</h3><p>Alters <b>earnings and EPS</b> — the most-watched figures of any public company. Markets, analysts, and bonus formulas react.</p></div>
+   <div class="card" style="flex:1"><div class="ic">Translation → CTA (equity)</div><h3>Quiet</h3><p>Sits in <b>consolidated equity</b> via the CTA account. Rarely noted in the business press — but it can still move internal performance measures.</p></div>
+  </div>
+  <div class="callout" style="margin-top:18px">
+   <div class="k">Global Finance in Practice 11.1 — functional currency &amp; bonuses</div>
+   <p>A U.S. electronics firm's German unit shifted toward dollar sourcing and sales. Auditors said the functional currency should change to the dollar — which would make the unit's measured performance <b>weaker</b>, threatening raises and bonuses. Corporate stalled two years. In year three, the auditor refused to sign unless it changed. <b>The auditor won.</b></p>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>11.1 Overview of Translation</div><div>14</div></div>
+</section>
+
+<!-- 15 · SECTION 11.2 -->
+<section class="slide dark" data-ov="§ 11.2 Translation Methods">
+ <div class="pad">
+  <div class="snum" style="font-size:200px">2</div>
+  <div class="spacer"></div>
+  <div class="eyebrow"><span class="chip">SECTION 11.2</span></div>
+  <div class="sec-big">Translation<br><span class="em">Methods</span></div>
+  <div class="sec-rule"></div>
+  <p class="lead" style="max-width:760px;color:#bfe0e0">Two methods are used worldwide — the <b style="color:#fff">current rate method</b> and the <b style="color:#fff">temporal method</b>. Each must answer two questions: <i>at what rate</i> is each line translated, and <i>where</i> does any imbalance go — current income, or an equity reserve?</p>
+ </div>
+</section>
+
+<!-- 16 · CURRENT RATE METHOD -->
+<section class="slide" data-ov="Current rate method rules">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">11.2</span><span class="dot"></span><span class="muted">Most prevalent in the world today</span></div>
+  <h2 class="title">Current rate method</h2>
+  <p class="lead">Known simply as “translation” in U.S. practice. Nearly every line goes at the <b>current</b> exchange rate — with a few exceptions for equity.</p>
+  <div class="row" style="margin-top:16px;gap:14px">
+   <div class="card" style="flex:1.2"><div class="ic">Rate by line</div>
+    <ul class="pts" style="margin-top:4px">
+     <li><b>Assets &amp; liabilities</b> — all at the <b>current</b> rate (balance-sheet date).</li>
+     <li><b>Income statement</b> — at the actual rate on the date incurred, or a weighted <b>average</b> for the period.</li>
+     <li><b>Dividends</b> — at the rate on the <b>date of payment</b>.</li>
+     <li><b>Equity (common stock, paid-in)</b> — at <b>historical</b> rates; year-end RE = beginning RE + income/(loss).</li>
+    </ul></div>
+   <div class="card accent" style="flex:1"><div class="ic">Where the imbalance goes</div><h3>Straight to equity</h3><p>Translation gains/losses are <b style="color:#fff">not</b> in consolidated net income. They accumulate in a separate equity reserve — the <b style="color:#fff">CTA</b>.</p>
+    <div class="callout" style="margin-top:12px;background:rgba(233,169,60,.16);border-color:rgba(233,169,60,.4)"><div class="k">On exit</div><p style="color:#f4ddb0">If the sub is sold or liquidated, accumulated CTA is released into the gain/loss on sale — hitting net income then.</p></div></div>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>11.2 Translation Methods</div><div>16</div></div>
+</section>
+
+<!-- 17 · TEMPORAL METHOD -->
+<section class="slide" data-ov="Temporal method rules">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">11.2</span><span class="dot"></span><span class="muted">Timing-based translation</span></div>
+  <h2 class="title">Temporal method</h2>
+  <p class="lead">Each item is translated at a rate consistent with <b>when its value was set</b>. If non-monetary items are carried at historical cost rather than restated, the temporal method becomes the <b>monetary / non-monetary</b> method.</p>
+  <div class="row" style="margin-top:16px;gap:14px">
+   <div class="card" style="flex:1.2"><div class="ic">Rate by line</div>
+    <ul class="pts gold" style="margin-top:4px">
+     <li><b>Monetary</b> assets &amp; liabilities (cash, receivables, payables, debt) — at the <b>current</b> rate.</li>
+     <li><b>Non-monetary</b> assets (inventory, fixed assets) — at <b>historical</b> rates.</li>
+     <li><b>Income items</b> — average rate, except depreciation &amp; COGS tied to non-monetary items, which use <b>historical</b> rates.</li>
+     <li><b>Equity</b> — historical; RE carries beginning RE ± income ± any translation imbalance.</li>
+    </ul></div>
+   <div class="card" style="flex:1;border-color:#f1c4bb"><div class="ic" style="color:#b23d2c">Where the imbalance goes</div><h3>Straight to income</h3><p>Remeasurement gains/losses go <b>directly to current consolidated income</b> — which can inject real volatility into reported earnings.</p>
+    <div style="margin-top:12px"><span class="pill coral">Monetary → current rate</span> <span class="pill teal">Non-monetary → historical</span></div></div>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>11.2 Translation Methods</div><div>17</div></div>
+</section>
+
+<!-- 18 · TOOL 2 -->
+<section class="slide" data-ov="◆ Tool — Method Decision Engine" data-tool="t2">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">TOOL 02</span><span class="dot"></span><span class="muted">U.S. Translation Decision Engine · Exhibit 11.2</span></div>
+  <div class="console">
+   <div class="console-bar"><span class="lamp"></span><span class="name">Which method? — answer two questions, watch the path light up</span><span class="hint">try the scenario buttons</span><span class="tag">flowchart</span></div>
+   <div class="console-body">
+    <div class="console-controls">
+     <div class="ctl"><label>Q1 · Is the entity's <span style="color:var(--teal)">local currency</span> its functional currency?</label>
+      <div class="segbtns" id="t2q1"><button data-v="yes">Yes</button><button data-v="no">No</button></div></div>
+     <div class="ctl"><label>Q2 · Is the <span style="color:var(--teal)">parent's currency</span> the functional currency?</label>
+      <div class="sub" id="t2q2hint">Only relevant if Q1 = No.</div>
+      <div class="segbtns" id="t2q2"><button data-v="yes">Yes</button><button data-v="no">No</button></div></div>
+     <div class="ctl"><label>Quick scenarios</label>
+      <div style="display:flex;flex-direction:column;gap:7px">
+       <button class="btn ghost" data-sc="turkey">🇹🇷 Aidan Turkey (lira functional)</button>
+       <button class="btn ghost" data-sc="malaysia">🇲🇾 Aidan Malaysia (euro functional)</button>
+       <button class="btn ghost" data-sc="third">🌍 Third-currency entity</button>
+      </div></div>
+     <div id="t2result" class="readout"></div>
+    </div>
+    <div class="console-stage">
+     <div class="stage-wrap" id="t2stage"></div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>Tool · Method Decision Engine</div><div>18</div></div>
+</section>
+
+<!-- 19 · SECTION 11.3 -->
+<section class="slide dark" data-ov="§ 11.3 Aidan's Translation Exposure">
+ <div class="pad">
+  <div class="snum" style="font-size:200px">3</div>
+  <div class="spacer"></div>
+  <div class="eyebrow"><span class="chip">SECTION 11.3</span></div>
+  <div class="sec-big">Aidan's<br><span class="em">Translation Exposure</span></div>
+  <div class="sec-rule"></div>
+  <p class="lead" style="max-width:780px;color:#bfe0e0">Now we put the methods to work. Translation exposure shows up in <b style="color:#fff">two financial statements</b> — first the income statement, then the balance sheet — and the lira's depreciation will move both.</p>
+ </div>
+</section>
+
+<!-- 20 · INCOME EXPOSURE -->
+<section class="slide" data-ov="Translation exposure: income">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">EXHIBIT 11.4</span><span class="dot"></span><span class="muted">Exposure in the income statement</span></div>
+  <h2 class="title">When earnings are <span class="accent">stripped</span> by currency</h2>
+  <p class="lead">Each unit earns in its own currency. Translating those earnings into euros means a year of strong local performance can still <b>shrink</b> once the exchange rate is applied.</p>
+  <div class="cards" style="margin-top:18px">
+   <div class="card" style="flex:1"><div class="edge" style="background:var(--ocean)"></div><div class="ic">🇮🇪 Ireland · euro</div><h3 class="kpi" style="font-size:30px">€400.0<span class="u"> m</span></h3><p>Already in euros. No translation effect — pure operating result.</p></div>
+   <div class="card" style="flex:1"><div class="edge" style="background:var(--gold)"></div><div class="ic">🇲🇾 Malaysia · ringgit→€ fn'l</div><h3 class="kpi" style="font-size:30px">€108.9<span class="u"> m</span></h3><p>MYR&nbsp;500m ÷ 4.59. Euro-functional → <b>remeasured</b>; the effect runs through <b style="color:var(--coral)">income</b>.</p></div>
+   <div class="card" style="flex:1"><div class="edge" style="background:var(--teal-bright)"></div><div class="ic">🇹🇷 Turkey · lira</div><h3 class="kpi" style="font-size:30px">€143.3<span class="u"> m</span></h3><p>TL&nbsp;900m ÷ 6.28. A weak lira pulls the euro figure down before it ever consolidates.</p></div>
+  </div>
+  <div class="callout" style="margin-top:18px">
+   <div class="k">The headline</div>
+   <p>Total translated pre-tax income ≈ <b>€652.2 m</b>. Yet consolidated earnings slipped from <b>€65.2 m (2014)</b> to <b>€64.7 m (2015)</b> — local growth in places, undone by currency elsewhere. The next tool lets you feel that tension on the sliders.</p>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>11.3 Translation Exposure</div><div>20</div></div>
+</section>
+
+<!-- 21 · TOOL 3 -->
+<section class="slide" data-ov="◆ Tool — Income Translation Simulator" data-tool="t3">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">TOOL 03</span><span class="dot"></span><span class="muted">Income Translation Simulator · Exhibit 11.4</span></div>
+  <div class="console">
+   <div class="console-bar"><span class="lamp"></span><span class="name">Currency stripping — local growth vs. the exchange-rate effect</span><span class="hint">drag the sliders</span><span class="tag">simulator</span></div>
+   <div class="console-body">
+    <div class="console-controls">
+     <div class="ctl"><label>🇲🇾 Malaysia — local growth <span class="v" id="t3myGv">0%</span></label><input type="range" id="t3myG" min="-30" max="30" value="0" step="1"></div>
+     <div class="ctl"><label>🇲🇾 Ringgit vs € <span class="v" id="t3myFv">0%</span></label><div class="sub">+ = ringgit strengthens · − = weakens</div><input type="range" id="t3myF" min="-30" max="30" value="0" step="1"></div>
+     <div class="ctl"><label>🇹🇷 Turkey — local growth <span class="v" id="t3trGv">0%</span></label><input type="range" id="t3trG" min="-30" max="30" value="10" step="1"></div>
+     <div class="ctl"><label>🇹🇷 Lira vs € <span class="v" id="t3trFv">0%</span></label><div class="sub">+ = lira strengthens · − = weakens</div><input type="range" id="t3trF" min="-40" max="20" value="-15" step="1"></div>
+     <button class="btn ghost" id="t3reset">↺ Reset to book case</button>
+     <div id="t3readout" class="readout"></div>
+    </div>
+    <div class="console-stage">
+     <canvas class="viz" id="t3cv"></canvas>
+     <div class="legend"><span><i style="background:var(--ocean)"></i>Ireland (€, no FX)</span><span><i style="background:var(--sea)"></i>Local growth effect</span><span><i style="background:var(--coral)"></i>FX effect</span></div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>Tool · Income Simulator</div><div>21</div></div>
+</section>
+
+<!-- 22 · EARNINGS STORY -->
+<section class="slide" data-ov="The earnings story">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">11.3</span><span class="dot"></span><span class="muted">Reading the result</span></div>
+  <h2 class="title">Three units, three different stories</h2>
+  <div class="row" style="margin-top:14px;gap:14px">
+   <div class="card" style="flex:1"><div class="ic" style="color:var(--sea)">Ireland</div><h3>Steady &amp; euro-clean</h3><p>Earnings rose on operations alone. No currency layer sits between the result and the consolidated books.</p></div>
+   <div class="card" style="flex:1"><div class="ic" style="color:var(--gold-deep)">Malaysia</div><h3>Revalued upward</h3><p>Because its functional currency is the <b>euro</b>, ringgit movements are <b>remeasured into income</b> — here, lifting the euro contribution.</p></div>
+   <div class="card" style="flex:1;border-color:#f1c4bb"><div class="ic" style="color:#b23d2c">Turkey</div><h3>Hit by the lira</h3><p>Solid lira earnings translated into <b>fewer euros</b> as the lira weakened. Good local year, smaller euro print.</p></div>
+  </div>
+  <div class="callout" style="margin-top:18px;background:linear-gradient(135deg,var(--foam),#fff);border-color:var(--line);border-left-color:var(--teal-bright)">
+   <div class="k" style="color:var(--teal)">Net effect</div>
+   <p>Add them up and Aidan's <b>consolidated euro earnings fell slightly</b> — even though two of three units grew locally. <b>That</b> is translation exposure of income: the scoreboard moves with the exchange rate, not just the business.</p>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>11.3 Translation Exposure</div><div>22</div></div>
+</section>
+
+<!-- 23 · BALANCE SHEET SETUP -->
+<section class="slide" data-ov="Translation exposure: balance sheet setup">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">11.3</span><span class="dot"></span><span class="muted">Now the balance sheet · Aidan Turkey</span></div>
+  <h2 class="title">A lira depreciation, captured two ways</h2>
+  <p class="lead">We translate Aidan Turkey's lira balance sheet into euros <b>before</b> and <b>after</b> a lira depreciation — once by the current rate method, once by the temporal method. Same event; very different translation losses.</p>
+  <div class="row" style="margin-top:18px;gap:14px">
+   <div class="card" style="flex:1.1"><div class="ic">The rates that matter</div>
+    <table class="ledger" style="margin-top:8px"><caption>Turkish lira per euro (₺/€)</caption>
+     <tr><td>Dec 31, 2015 — current (before)</td><td class="hl">5.2000</td></tr>
+     <tr><td>Jan 3, 2016 — current (after depr.)</td><td class="hl">6.0000</td></tr>
+     <tr><td>Historical — common stock &amp; net P&amp;E</td><td>5.2760</td></tr>
+     <tr class="sub"><td>Historical — inventory</td><td>5.2180</td></tr>
+    </table></div>
+   <div class="card accent" style="flex:1"><div class="ic">The move</div><h3>Lira ₺5.2000 → ₺6.0000 / €</h3><p>The lira <b style="color:#fff">depreciates</b> — it now takes more lira to buy one euro. Every lira-denominated item that is translated at the <b style="color:#fff">current</b> rate is worth fewer euros than before.</p>
+    <div class="callout" style="margin-top:12px;background:rgba(233,169,60,.16);border-color:rgba(233,169,60,.4)"><div class="k">The whole question</div><p style="color:#f4ddb0"><b style="color:#fff">Which items move at the current rate?</b> That is the only thing separating the two methods — and it decides the size of the loss.</p></div></div>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>11.3 Translation Exposure</div><div>23</div></div>
+</section>
+
+<!-- 24 · CURRENT RATE EXHIBIT -->
+<section class="slide" data-ov="Exhibit 11.5 — Current Rate Method">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">EXHIBIT 11.5</span><span class="dot"></span><span class="muted">Current rate method · all assets &amp; liabilities exposed</span></div>
+  <h2 class="title">Current rate method — the big loss</h2>
+  <div class="two wide-l" style="margin-top:12px">
+   <div>
+    <table class="ledger"><caption>Aidan Turkey — translated to € (current rate method)</caption>
+     <tr><th>Account</th><th>₺ (000)</th><th>Rate</th><th>€ before</th><th>€ after</th></tr>
+     <tr><td>Cash</td><td>10,600</td><td>curr</td><td>2,038,462</td><td>1,766,667</td></tr>
+     <tr><td>Accounts receivable</td><td>30,200</td><td>curr</td><td>5,807,692</td><td>5,033,333</td></tr>
+     <tr><td>Inventory</td><td>20,400</td><td>curr</td><td>3,923,077</td><td>3,400,000</td></tr>
+     <tr><td>Net plant &amp; equipment</td><td>40,800</td><td>curr</td><td>7,846,154</td><td>6,800,000</td></tr>
+     <tr class="tot"><td>Total assets</td><td>102,000</td><td></td><td>19,615,385</td><td>17,000,000</td></tr>
+     <tr><td>Accounts payable</td><td>8,000</td><td>curr</td><td>1,538,462</td><td>1,333,333</td></tr>
+     <tr><td>Short-term bank debt</td><td>10,600</td><td>curr</td><td>2,038,462</td><td>1,766,667</td></tr>
+     <tr><td>Long-term debt</td><td>10,600</td><td>curr</td><td>2,038,462</td><td>1,766,667</td></tr>
+     <tr><td>Common stock</td><td>10,800</td><td>hist</td><td>2,047,005</td><td>2,047,005</td></tr>
+     <tr><td>Retained earnings</td><td>62,000</td><td>compos.</td><td>11,923,076</td><td>11,923,076</td></tr>
+     <tr><td>CTA (plug)</td><td>—</td><td>—</td><td class="hl">29,918</td><td class="hl">−1,836,748</td></tr>
+     <tr class="tot"><td>Total liab. &amp; equity</td><td>102,000</td><td></td><td>19,615,385</td><td>17,000,000</td></tr>
+    </table>
+   </div>
+   <div class="card" style="border-color:#f1c4bb;display:flex;flex-direction:column">
+    <div class="ic" style="color:#b23d2c">Translation loss</div>
+    <h3 class="kpi loss" style="font-size:40px">−€1.81<span class="u"> m</span></h3>
+    <p style="margin-top:6px">All four asset classes are translated at the current rate, so the <b>entire</b> net asset position is exposed. The loss lands in the <b>CTA</b> — equity, not earnings.</p>
+    <div class="callout" style="margin-top:auto;background:var(--foam-2);border-color:var(--line);border-left-color:var(--teal-bright)"><div class="k" style="color:var(--teal)">Honest footnote</div><p style="font-size:14px">The book's €1.81 m assumes a small prior-period CTA. The clean period loss on the net exposed position is <b>€1,866,667</b> — the figure the live calculator uses.</p></div>
+   </div>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>11.3 Translation Exposure</div><div>24</div></div>
+</section>
+
+<!-- 25 · TEMPORAL EXHIBIT -->
+<section class="slide" data-ov="Exhibit 11.6 — Temporal Method">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">EXHIBIT 11.6</span><span class="dot"></span><span class="muted">Temporal method · only monetary items exposed</span></div>
+  <h2 class="title">Temporal method — the small loss</h2>
+  <div class="two wide-l" style="margin-top:12px">
+   <div>
+    <table class="ledger"><caption>Aidan Turkey — translated to € (temporal method)</caption>
+     <tr><th>Account</th><th>₺ (000)</th><th>Rate</th><th>€ before</th><th>€ after</th></tr>
+     <tr><td>Cash <span style="color:var(--coral)">⬤</span></td><td>10,600</td><td>curr</td><td>2,038,462</td><td>1,766,667</td></tr>
+     <tr><td>Accounts receivable <span style="color:var(--coral)">⬤</span></td><td>30,200</td><td>curr</td><td>5,807,692</td><td>5,033,333</td></tr>
+     <tr class="sub"><td>Inventory <span style="color:var(--teal)">⬤</span></td><td>20,400</td><td>hist</td><td>3,909,544</td><td>3,909,544</td></tr>
+     <tr class="sub"><td>Net plant &amp; equipment <span style="color:var(--teal)">⬤</span></td><td>40,800</td><td>hist</td><td>7,733,131</td><td>7,733,131</td></tr>
+     <tr class="tot"><td>Total assets</td><td>102,000</td><td></td><td>19,488,829</td><td>18,442,675</td></tr>
+     <tr><td>Accounts payable</td><td>8,000</td><td>curr</td><td>1,538,462</td><td>1,333,333</td></tr>
+     <tr><td>Short-term bank debt</td><td>10,600</td><td>curr</td><td>2,038,462</td><td>1,766,667</td></tr>
+     <tr><td>Long-term debt</td><td>10,600</td><td>curr</td><td>2,038,462</td><td>1,766,667</td></tr>
+     <tr class="sub"><td>Common stock</td><td>10,800</td><td>hist</td><td>2,047,005</td><td>2,047,005</td></tr>
+     <tr><td>Retained earnings (plug)</td><td>62,000</td><td>—</td><td>11,826,439</td><td>11,529,004</td></tr>
+     <tr class="tot"><td>Total liab. &amp; equity</td><td>102,000</td><td></td><td>19,488,829</td><td>18,442,675</td></tr>
+    </table>
+   </div>
+   <div class="card" style="display:flex;flex-direction:column">
+    <div class="ic">Remeasurement loss</div>
+    <h3 class="kpi loss" style="font-size:40px">−€297<span class="u"> k</span></h3>
+    <p style="margin-top:6px">Inventory and fixed assets stay at <b>historical</b> rates — shielded. Only the <b>monetary</b> items (cash, receivables, payables, debt) are exposed.</p>
+    <div style="margin-top:12px"><span class="pill coral">⬤ exposed · current</span> <span class="pill teal">⬤ shielded · historical</span></div>
+    <div class="callout" style="margin-top:auto;border-left-color:var(--coral)"><div class="k">Where it lands</div><p style="font-size:14px">Under the temporal method this <b>€297k flows to net income</b> — louder, but far smaller than the current-rate hit to equity.</p></div>
+   </div>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>11.3 Translation Exposure</div><div>25</div></div>
+</section>
+
+<!-- 26 · TOOL 4 (CORE) -->
+<section class="slide" data-ov="◆ Tool — Current vs Temporal Calculator" data-tool="t4">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">TOOL 04</span><span class="dot"></span><span class="muted">Current vs. Temporal Calculator · the core engine</span></div>
+  <div class="console">
+   <div class="console-bar"><span class="lamp"></span><span class="name">Aidan Turkey — pick a method, move the lira, watch the loss</span><span class="hint">slide the exchange rate</span><span class="tag">calculator</span></div>
+   <div class="console-body">
+    <div class="console-controls">
+     <div class="ctl"><label>Translation method</label><div class="segbtns" id="t4method"><button data-v="current">Current rate</button><button data-v="temporal">Temporal</button></div></div>
+     <div class="ctl"><label>New lira rate (after) <span class="v" id="t4ratev">6.00</span></label><div class="sub">before is fixed at ₺5.2000 / € · higher = weaker lira</div><input type="range" id="t4rate" min="4.5" max="7" value="6" step="0.05"></div>
+     <button class="btn ghost" id="t4reset">↺ Reset to ₺6.00</button>
+     <div id="t4readout" class="readout"></div>
+     <div class="tool-note" id="t4note"></div>
+    </div>
+    <div class="console-stage">
+     <canvas class="viz" id="t4cv"></canvas>
+     <div class="legend"><span><i style="background:var(--coral)"></i>Exposed (current rate)</span><span><i style="background:var(--teal)"></i>Shielded (historical)</span><span><i style="background:var(--ocean)"></i>Exposed liabilities</span></div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>Tool · Current vs Temporal</div><div>26</div></div>
+</section>
+
+<!-- 27 · NET EXPOSED ASSETS -->
+<section class="slide" data-ov="Net exposed assets">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">11.3</span><span class="dot"></span><span class="muted">The concept under both methods</span></div>
+  <h2 class="title">Net exposed assets — the heart of it</h2>
+  <p class="lead">An <b>exposed</b> account is one translated at the <b>current</b> rate, so its euro value changes when the rate moves. Net exposure is what's left after offsetting exposed liabilities against exposed assets.</p>
+  <div class="row" style="margin-top:18px;gap:16px;align-items:center">
+   <div class="card accent" style="flex:1.3">
+    <div class="ic">Definition</div>
+    <div class="flow-eq" style="font-size:19px;color:#fff;margin-top:8px;flex-wrap:wrap"><span class="box" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff">Exposed assets</span><span class="arr" style="color:var(--teal-glow)">−</span><span class="box" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff">Exposed liabilities</span><span class="arr" style="color:var(--teal-glow)">=</span><span class="box" style="background:var(--gold);border-color:var(--gold);color:#3a2a08">Net exposed assets</span></div>
+    <p style="margin-top:14px;color:#cfe9e9">If exposed assets <b style="color:#fff">exceed</b> exposed liabilities, the firm is <b style="color:#fff">long</b> the currency: depreciation produces a translation loss. If liabilities exceed assets, it's <b style="color:#fff">short</b>: depreciation produces a gain.</p>
+   </div>
+   <div style="flex:1;display:flex;flex-direction:column;gap:12px">
+    <div class="card"><div class="ic" style="color:var(--gold-deep)">Current rate method</div><h3 style="margin:2px 0">Net exposed = ₺72.8 m</h3><p>All assets (102.0) − all liabilities (29.2). Almost everything is exposed.</p></div>
+    <div class="card"><div class="ic">Temporal method</div><h3 style="margin:2px 0">Net exposed = ₺11.6 m</h3><p>Only monetary assets (cash + AR = 40.8) − monetary liabilities (29.2). Inventory &amp; P&amp;E are shielded.</p></div>
+   </div>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>11.3 Translation Exposure</div><div>27</div></div>
+</section>
+
+<!-- 28 · TOOL 5 -->
+<section class="slide" data-ov="◆ Tool — Net Exposed Assets Lab" data-tool="t5">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">TOOL 05</span><span class="dot"></span><span class="muted">Net Exposed Assets Lab · direction, not magnitude</span></div>
+  <div class="console">
+   <div class="console-bar"><span class="lamp"></span><span class="name">Long or short × weaker or stronger — which way does it go?</span><span class="hint">toggle position &amp; move</span><span class="tag">matrix</span></div>
+   <div class="console-body">
+    <div class="console-controls">
+     <div class="ctl"><label>Your net position</label><div class="segbtns" id="t5pos"><button data-v="long">Long the currency</button><button data-v="short">Short the currency</button></div><div class="sub">long = exposed assets &gt; liabilities</div></div>
+     <div class="ctl"><label>Exchange-rate move</label><div class="segbtns" id="t5move"><button data-v="depr">Currency weakens</button><button data-v="appr">Currency strengthens</button></div></div>
+     <div class="ctl"><label>Size of move <span class="v" id="t5magv">15%</span></label><input type="range" id="t5mag" min="2" max="40" value="15" step="1"></div>
+     <div id="t5readout" class="readout"></div>
+    </div>
+    <div class="console-stage">
+     <canvas class="viz" id="t5cv"></canvas>
+     <div class="legend"><span><i style="background:var(--sea)"></i>Translation gain</span><span><i style="background:var(--coral)"></i>Translation loss</span></div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>Tool · Net Exposed Lab</div><div>28</div></div>
+</section>
+
+<!-- 29 · WHY 6x + ARBITRARY -->
+<section class="slide" data-ov="Why current-rate loss is larger">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">11.3</span><span class="dot"></span><span class="muted">Comparing the two losses</span></div>
+  <h2 class="title">Why the current-rate loss is <span class="accent">~6×</span> bigger</h2>
+  <div class="row" style="margin-top:14px;gap:16px;align-items:stretch">
+   <div class="card" style="flex:1;border-color:#f1c4bb;text-align:center"><div class="ic" style="color:#b23d2c">Current rate</div><h3 class="kpi loss" style="font-size:46px;margin:8px 0">−€1.87<span class="u"> m</span></h3><p>₺72.8 m exposed × the rate change</p></div>
+   <div style="display:flex;align-items:center;font-family:var(--mono);font-size:34px;color:var(--gold-deep);font-weight:700">≈ 6×</div>
+   <div class="card" style="flex:1;text-align:center"><div class="ic">Temporal</div><h3 class="kpi loss" style="font-size:46px;margin:8px 0">−€297<span class="u"> k</span></h3><p>only ₺11.6 m exposed × the same change</p></div>
+  </div>
+  <div class="two" style="margin-top:18px">
+   <div class="card"><div class="ic">The mechanical reason</div><p style="font-size:16.5px;line-height:1.5">Both methods apply the <b>same</b> rate change to the <b>same</b> lira. The only difference is <b>how much</b> is exposed. The current rate method exposes inventory and fixed assets too — six times more lira riding on the rate.</p></div>
+   <div class="card accent"><div class="ic">The unsettling part</div><h3>The loss is partly arbitrary</h3><p>Identical economics, identical rate move — yet the reported loss differs <b style="color:#fff">sixfold</b> based purely on an accounting choice. Translation gains and losses can be, in this sense, <b style="color:#fff">arbitrary artifacts of method</b>.</p></div>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>11.3 Translation Exposure</div><div>29</div></div>
+</section>
+
+<!-- 30 · SECTION 11.4 -->
+<section class="slide dark" data-ov="§ 11.4 Managing Translation Exposure">
+ <div class="pad">
+  <div class="snum" style="font-size:200px">4</div>
+  <div class="spacer"></div>
+  <div class="eyebrow"><span class="chip">SECTION 11.4</span></div>
+  <div class="sec-big">Managing<br><span class="em">Translation Exposure</span></div>
+  <div class="sec-rule"></div>
+  <p class="lead" style="max-width:780px;color:#bfe0e0">If the loss is partly an artifact, should you hedge it at all? When firms do, the main tool is a <b style="color:#fff">balance sheet hedge</b> — and McDonald's builds one out of a cross-currency swap.</p>
+ </div>
+</section>
+
+<!-- 31 · HEDGING EARNINGS -->
+<section class="slide" data-ov="Hedging subsidiary earnings">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">11.4</span><span class="dot"></span><span class="muted">First instinct: hedge the earnings</span></div>
+  <h2 class="title">Why hedging subsidiary earnings is hard</h2>
+  <p class="lead">The intuitive move — lock in next year's translated earnings with derivatives — runs into three practical walls.</p>
+  <div class="cards" style="margin-top:18px">
+   <div class="card" style="flex:1"><div class="edge" style="background:var(--coral)"></div><div class="ic">Wall 1 — forecasting</div><h3>Future earnings are a guess</h3><p>You'd have to forecast a full year of foreign earnings accurately just to know the notional to hedge. Miss the forecast and the hedge is wrong-sized.</p></div>
+   <div class="card" style="flex:1"><div class="edge" style="background:var(--coral)"></div><div class="ic">Wall 2 — accounting</div><h3>No hedge-accounting relief</h3><p>A hedge of expected earnings typically <b>doesn't qualify</b> for hedge accounting, so the derivative is marked to market on its own.</p></div>
+   <div class="card" style="flex:1"><div class="edge" style="background:var(--coral)"></div><div class="ic">Wall 3 — volatility</div><h3>It can add noise</h3><p>Mark-to-market swings on the derivative may inject <b>more</b> earnings volatility than the translation exposure it was meant to calm.</p></div>
+  </div>
+  <div class="callout" style="margin-top:18px">
+   <div class="k">So firms pivot</div>
+   <p>Rather than chase the income statement, managers target the <b>balance sheet</b> — specifically the net equity investment in the foreign subsidiary.</p>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>11.4 Managing Translation Exposure</div><div>31</div></div>
+</section>
+
+<!-- 32 · BALANCE SHEET HEDGE CONCEPT -->
+<section class="slide" data-ov="Net equity investment & balance sheet hedge">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">11.4</span><span class="dot"></span><span class="muted">The main technique</span></div>
+  <h2 class="title">The balance sheet hedge</h2>
+  <p class="lead">The idea is simple: make <b>exposed foreign-currency assets equal exposed foreign-currency liabilities</b>. With a matched, monetary balance, a rate move that cuts the asset side cuts the liability side by the same amount — net translation effect ≈ zero.</p>
+  <div class="row" style="margin-top:18px;gap:16px">
+   <div class="card" style="flex:1"><div class="ic">The move for Aidan Turkey</div><p style="font-size:16.5px;line-height:1.5">Aidan is <b>long</b> the lira (exposed assets &gt; liabilities). To neutralize it, <b>create lira debt</b> and convert the proceeds to euros: borrowing raises exposed liabilities, converting to € removes an exposed asset — both push net exposure toward zero.</p>
+    <div class="callout" style="margin-top:12px;background:var(--foam-2);border-color:var(--line);border-left-color:var(--teal-bright)"><div class="k" style="color:var(--teal)">Who borrows?</div><p style="font-size:14px">Aidan Turkey, the parent, or any sister subsidiary can create the lira debt — the proceeds just need to leave lira.</p></div></div>
+   <div class="card accent" style="flex:1"><div class="ic">The catch under the current rate method</div><h3>You can't fully match</h3><p>Under the current rate method, <b style="color:#fff">equity is translated at historical rates</b> while assets move at the current rate — so exposed assets structurally exceed exposed liabilities by the equity amount. A perfect balance-sheet match is impossible without offsetting that gap with new debt.</p></div>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>11.4 Managing Translation Exposure</div><div>32</div></div>
+</section>
+
+<!-- 33 · TOOL 6 -->
+<section class="slide" data-ov="◆ Tool — Balance Sheet Hedge Builder" data-tool="t6">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">TOOL 06</span><span class="dot"></span><span class="muted">Balance Sheet Hedge Builder · drive net exposure to zero</span></div>
+  <div class="console">
+   <div class="console-bar"><span class="lamp"></span><span class="name">Borrow lira, convert to euros — watch the exposure (and the loss) collapse</span><span class="hint">slide the hedge</span><span class="tag">builder</span></div>
+   <div class="console-body">
+    <div class="console-controls">
+     <div class="ctl"><label>Method being hedged</label><div class="segbtns" id="t6method"><button data-v="current">Current rate</button><button data-v="temporal">Temporal</button></div></div>
+     <div class="ctl"><label>Lira borrowed &amp; converted to € <span class="v" id="t6bv">₺0</span></label><div class="sub">raises exposed liabilities, removes an exposed asset</div><input type="range" id="t6borrow" min="0" max="80" value="0" step="0.5"></div>
+     <button class="btn gold" id="t6auto">⚡ Auto-hedge to zero</button>
+     <div id="t6readout" class="readout"></div>
+    </div>
+    <div class="console-stage">
+     <canvas class="viz" id="t6cv"></canvas>
+     <div class="legend"><span><i style="background:var(--sea)"></i>Exposed assets</span><span><i style="background:var(--ocean)"></i>Exposed liabilities</span><span><i style="background:var(--gold)"></i>Net exposure</span></div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>Tool · Hedge Builder</div><div>33</div></div>
+</section>
+
+<!-- 34 · COST & WHEN JUSTIFIED -->
+<section class="slide" data-ov="Cost & when a hedge is justified">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">11.4</span><span class="dot"></span><span class="muted">Mechanics &amp; the decision to hedge</span></div>
+  <h2 class="title">Is a balance sheet hedge worth it?</h2>
+  <p class="lead">A balance sheet hedge isn't free: borrowing lira and converting to euros may mean <b>taking on debt you didn't need</b>, paying interest, and possibly trading a translation loss for a transaction loss. So when is it justified?</p>
+  <div class="two" style="margin-top:16px">
+   <div class="card"><div class="ic" style="color:var(--gold-deep)">Justified when (local currency is functional)</div>
+    <ul class="pts gold" style="margin-top:4px">
+     <li>The subsidiary is about to be <b>liquidated</b>, so the CTA would be realized.</li>
+     <li><b>Debt covenants</b> require debt/equity ratios within set limits.</li>
+     <li>Management is <b>evaluated</b> on measures hit by translation gains/losses.</li>
+     <li>The subsidiary sits in a <b>hyperinflationary</b> environment.</li>
+    </ul></div>
+   <div class="card accent"><div class="ic">The deeper trade-off</div><h3>You usually can't hedge both</h3><p>It's nearly impossible to neutralize <b style="color:#fff">transaction and translation</b> exposure at the same time. Forced to choose, most managers protect against <b style="color:#fff">transaction losses</b> — they hit consolidated <b style="color:#fff">earnings</b> directly.</p>
+    <div class="callout" style="margin-top:12px;background:rgba(233,169,60,.16);border-color:rgba(233,169,60,.4)"><div class="k">If the parent's currency is functional</div><p style="color:#f4ddb0">All gains/losses run through income — so hedging that <b style="color:#fff">consolidated-income variability</b> can matter to investors and rating agencies.</p></div></div>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>11.4 Managing Translation Exposure</div><div>34</div></div>
+</section>
+
+<!-- 35 · McDONALD'S HOOVER -->
+<section class="slide" data-ov="McDonald's — Hoover Hedges">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">CASE</span><span class="dot"></span><span class="muted">McDonald's Corporation (NYSE: MCD)</span></div>
+  <h2 class="title">Hedging an equity investment: the <span class="accent">Hoover Hedge</span></h2>
+  <p class="lead">McDonald's invests in subsidiaries across 100+ countries. Each equity stake is a <b>long-term foreign-currency asset</b> on the parent's books — and therefore exposed.</p>
+  <div class="row" style="margin-top:16px;gap:16px">
+   <div class="card" style="flex:1.2"><div class="ic">The classic structure</div><p style="font-size:16.5px;line-height:1.5">Match the long-term foreign asset with a <b>long-term liability in the same currency</b> — usually a <b>bullet-repayment loan</b> (interest along the way, full principal at maturity). The principal becomes a standing counterweight to the equity investment.</p>
+    <div style="margin-top:12px"><span class="pill teal">Long FC asset</span> <span class="flow-eq" style="font-size:13px"><span class="arr">matched by</span></span> <span class="pill gold">Long FC liability (bullet)</span></div></div>
+   <div class="card" style="flex:1"><div class="ic">Why "Hoover Hedge"?</div><p>Named for <b>Hoover Company v. U.S. IRS</b> — a case over whether gains/losses on Hoover's foreign-currency short-sale hedges were ordinary, business, or capital in nature. The label stuck to this balance-sheet matching technique.</p></div>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>Case · McDonald's</div><div>35</div></div>
+</section>
+
+<!-- 36 · McDONALD'S 3 EXPOSURES -->
+<section class="slide" data-ov="McDonald's three GBP exposures">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">CASE</span><span class="dot"></span><span class="muted">The UK subsidiary · Exhibit 11.7</span></div>
+  <h2 class="title">Three British-pound exposures</h2>
+  <p class="lead">In the UK, McDonald's owns most of its restaurants (direct ownership, not franchising). That ownership creates <b>three</b> pound-denominated exposures — all pointing the same way: McDonald's U.S. is <b>long the pound</b>.</p>
+  <div class="cards" style="margin-top:16px">
+   <div class="card" style="flex:1"><div class="edge" style="background:var(--gold)"></div><div class="ic">Exposure 1</div><h3>Equity capital</h3><p>The parent's equity investment in the UK subsidiary — a pound-denominated <b>asset</b> of McDonald's U.S.</p></div>
+   <div class="card" style="flex:1"><div class="edge" style="background:var(--gold)"></div><div class="ic">Exposure 2</div><h3>Intracompany loan</h3><p>A <b>four-year</b>, fixed-rate pound loan from parent to subsidiary. Designated <b>"permanent"</b> → its FX gains/losses go to <b>CTA</b>, not income.</p></div>
+   <div class="card" style="flex:1"><div class="edge" style="background:var(--gold)"></div><div class="ic">Exposure 3</div><h3>Royalties</h3><p>The subsidiary pays a fixed % of gross sales as royalties — pound-denominated cash flowing to the parent.</p></div>
+  </div>
+  <div class="callout" style="margin-top:18px">
+   <div class="k">Business forms — why direct ownership here</div>
+   <p>U.S. stores are often <b>franchised</b> (franchisee funds equipment "from the paint in"; McDonald's earns a <b>5%–5.5%</b> royalty, expanding with less capital). Where it wants control, McDonald's uses <b>direct ownership</b> — more capital at risk, more control. The UK is direct ownership.</p>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>Case · McDonald's</div><div>36</div></div>
+</section>
+
+<!-- 37 · TOOL 7 -->
+<section class="slide" data-ov="◆ Tool — McDonald's Cross-Currency Swap" data-tool="t7">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">TOOL 07</span><span class="dot"></span><span class="muted">Cross-Currency Swap Simulator · Exhibit 11.7</span></div>
+  <div class="console">
+   <div class="console-bar"><span class="lamp"></span><span class="name">Pay £, receive $ — and let the notional principal offset the UK equity</span><span class="hint">flip the swap on</span><span class="tag">animated</span></div>
+   <div class="console-body">
+    <div class="console-controls">
+     <div class="ctl"><label>Cross-currency swap</label><div class="segbtns" id="t7swap"><button data-v="off">Without swap</button><button data-v="on">With swap</button></div></div>
+     <div class="ctl"><label>Pound vs. dollar move <span class="v" id="t7fxv">0%</span></label><div class="sub">− = pound weakens against the dollar</div><input type="range" id="t7fx" min="-25" max="25" value="0" step="1"></div>
+     <div id="t7readout" class="readout"></div>
+     <div class="tool-note" id="t7note"></div>
+    </div>
+    <div class="console-stage">
+     <canvas class="viz" id="t7cv"></canvas>
+     <div class="legend"><span><i style="background:var(--gold)"></i>£ inflows to U.S. parent</span><span><i style="background:var(--ocean)"></i>Swap: pay £ / receive $</span><span><i style="background:var(--teal-bright)"></i>Notional ↔ equity match</span></div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>Tool · McDonald's Swap</div><div>37</div></div>
+</section>
+
+<!-- 38 · TOOL 8 -->
+<section class="slide" data-ov="◆ Tool — IFRS vs GAAP & Hyperinflation" data-tool="t8">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">TOOL 08</span><span class="dot"></span><span class="muted">IFRS vs U.S. GAAP · Hyperinflation Comparator · Exhibit 11.3</span></div>
+  <div class="console">
+   <div class="console-bar"><span class="lamp"></span><span class="name">Push 3-year inflation past 100% — see where the two standards diverge</span><span class="hint">slide the inflation</span><span class="tag">comparator</span></div>
+   <div class="console-body">
+    <div class="console-controls">
+     <div class="ctl"><label>Cumulative 3-year inflation <span class="v" id="t8inflv">40%</span></label><div class="sub">U.S. threshold for "hyperinflationary" = 100%</div><input type="range" id="t8infl" min="0" max="300" value="40" step="5"></div>
+     <div class="ctl"><label>Quick jumps</label><div style="display:flex;flex-direction:column;gap:7px">
+      <button class="btn ghost" data-ij="40">Stable economy (40%)</button>
+      <button class="btn ghost" data-ij="140">Hyperinflation (140%)</button></div></div>
+     <div id="t8readout" class="readout"></div>
+    </div>
+    <div class="console-stage">
+     <div style="flex:none;height:128px"><canvas class="viz" id="t8cv"></canvas></div>
+     <div id="t8out" style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0"></div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>Tool · IFRS vs GAAP</div><div>38</div></div>
+</section>
+
+<!-- 39 · ELECTROLUX INTRO -->
+<section class="slide dark" data-ov="Mini-Case — Electrolux of Sweden">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">MINI-CASE</span><span class="dot"></span><span class="muted">Electrolux of Sweden's Currency Management</span></div>
+  <h2 class="title">If the global economy had a face… it might look like Electrolux</h2>
+  <div class="sec-rule"></div>
+  <div class="row" style="gap:16px;margin-top:6px">
+   <div class="card" style="flex:1;background:rgba(255,255,255,.06);border-color:rgba(111,214,218,.2)"><div class="ic" style="color:var(--teal-glow)">The company</div><p style="color:#cfe9e9;font-size:16px">A premier Swedish appliance maker (OMX: ELUX B), second worldwide behind Whirlpool. Major appliances were <b style="color:#fff">88%</b> of 2016 sales, sold across four global regions.</p></div>
+   <div class="card" style="flex:1;background:rgba(255,255,255,.06);border-color:rgba(111,214,218,.2)"><div class="ic" style="color:var(--teal-glow)">The challenge</div><p style="color:#cfe9e9;font-size:16px">Reports in <b style="color:#fff">Swedish krona</b>, but earns and spends almost entirely in <b style="color:#fff">non-SEK</b> currencies — on thin margins. Tiny rate moves swing the consolidated result.</p></div>
+   <div class="card" style="flex:1;background:rgba(255,255,255,.06);border-color:rgba(111,214,218,.2)"><div class="ic" style="color:var(--teal-glow)">The four regions</div><p style="color:#cfe9e9;font-size:16px">EMEA · North America · Latin America · Asia/Pacific — each with its own mix of inflow and outflow currencies.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- 40 · ELECTROLUX MAPPING -->
+<section class="slide" data-ov="Electrolux currency exposure map">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">EXHIBIT C</span><span class="dot"></span><span class="muted">Mapping the exposure</span></div>
+  <h2 class="title">Long the world, short the dollar</h2>
+  <p class="lead">Sales generate <b>long</b> positions in local currencies; sourcing — increasingly from China in <b>USD</b> — generates <b>short</b> positions. Region by region, the pattern points the same way.</p>
+  <div class="cards" style="margin-top:14px">
+   <div class="card" style="flex:1"><div class="ic">EMEA</div><p><b style="color:var(--sea)">Long:</b> EUR, GBP, CHF, RUB, EGP<br><b style="color:var(--coral)">Short:</b> USD (Chinese sourcing), MXN</p></div>
+   <div class="card" style="flex:1"><div class="ic">North America</div><p><b style="color:var(--sea)">Long:</b> USD, CAD, MXN<br><b style="color:var(--coral)">Short:</b> USD (Chinese sourcing), MXN</p></div>
+   <div class="card" style="flex:1"><div class="ic">Latin America</div><p><b style="color:var(--sea)">Long:</b> BRL, CLP, ARS<br><b style="color:var(--coral)">Short:</b> USD (Chinese sourcing)</p></div>
+   <div class="card" style="flex:1"><div class="ic">Asia / Pacific</div><p><b style="color:var(--sea)">Long:</b> AUD<br><b style="color:var(--coral)">Short:</b> THB, USD, EUR (sourcing)</p></div>
+  </div>
+  <div class="callout" style="margin-top:16px">
+   <div class="k">The net of it (Exhibit D &amp; E)</div>
+   <p>Aggregated, Electrolux runs a net <b>short</b> position in <b>USD, EUR, CNY, and THB</b> — with USD and EUR by far the largest. The next tool lets you shock any currency ±10% and watch the profit move.</p>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>Mini-Case · Electrolux</div><div>40</div></div>
+</section>
+
+<!-- 41 · TOOL 9 -->
+<section class="slide" data-ov="◆ Tool — Electrolux Sensitivity Mapper" data-tool="t9">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">TOOL 09</span><span class="dot"></span><span class="muted">Currency Exposure &amp; Sensitivity Mapper · Exhibit F</span></div>
+  <div class="console">
+   <div class="console-bar"><span class="lamp"></span><span class="name">Shock a currency ±10% — see the impact on consolidated profit (SEK m)</span><span class="hint">pick a currency &amp; direction</span><span class="tag">sensitivity</span></div>
+   <div class="console-body">
+    <div class="console-controls">
+     <div class="ctl"><label>Direction of the move</label><div class="segbtns" id="t9dir"><button data-v="down">−10% (weaker)</button><button data-v="up">+10% (stronger)</button></div></div>
+     <div class="ctl"><label>Highlight a currency</label><div id="t9curbtns" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>
+     <div id="t9readout" class="readout"></div>
+    </div>
+    <div class="console-stage">
+     <canvas class="viz" id="t9cv"></canvas>
+     <div class="legend"><span><i style="background:var(--sea)"></i>Profit gain</span><span><i style="background:var(--coral)"></i>Profit loss</span><span>negative = Electrolux is long that currency</span></div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>Tool · Electrolux Sensitivity</div><div>41</div></div>
+</section>
+
+<!-- 42 · ELECTROLUX MANAGEMENT -->
+<section class="slide" data-ov="Electrolux currency management 2015→2016">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">CASE</span><span class="dot"></span><span class="muted">Policy in motion</span></div>
+  <h2 class="title">A hedging policy that <span class="accent">tightened</span></h2>
+  <div class="two" style="margin-top:14px">
+   <div class="card"><div class="ic">2015 policy</div><h3>Hedge the forecast</h3><ul class="pts" style="margin-top:4px"><li><b>100%</b> of exposures maturing within <b>2 months</b>.</li><li><b>70%</b> of exposures maturing within <b>6 months</b>.</li><li>A "hedging horizon" of roughly <b>3–8 months</b> of forecast flows.</li></ul></div>
+   <div class="card"><div class="ic">2016 policy (Jan 2016)</div><h3>Invoiced exposures only</h3><ul class="pts gold" style="margin-top:4px"><li>Derivatives limited to <b>invoiced</b> exposures.</li><li>Highly likely but un-invoiced purchases <b>can't</b> be hedged with derivatives.</li><li>Manage the rest via <b>natural hedges</b>, pricing, and cost cuts.</li></ul></div>
+  </div>
+  <div class="callout" style="margin-top:16px;background:var(--coral-pale);border-color:#f1c4bb;border-left-color:var(--coral)">
+   <div class="k" style="color:#b23d2c">The surprise</div>
+   <p>Nearly <b>100%</b> of Electrolux's consolidated earnings face translation risk (USD &amp; EUR dominate) — yet the company <b>does not hedge its translation exposure</b> at all. It manages transaction exposure and lets translation ride.</p>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>Mini-Case · Electrolux</div><div>42</div></div>
+</section>
+
+<!-- 43 · ELECTROLUX QUESTIONS -->
+<section class="slide dark" data-ov="Electrolux — mini-case questions">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">DISCUSSION</span><span class="dot"></span><span class="muted">Mini-case questions</span></div>
+  <h2 class="title">Take it further</h2>
+  <div class="sec-rule"></div>
+  <ol class="objs">
+   <li><span class="n">1</span>Which exposure — <b>transaction, translation, or operating</b> — is Electrolux hedging under its 2015 policy? Which under its 2016 policy?</li>
+   <li><span class="n">2</span>Why does Electrolux continually run such a large <b>short USD</b> position — and what could change that in coming years?</li>
+   <li><span class="n">3</span>Electrolux admits translation hits consolidated earnings yet <b>chooses not to hedge</b> it. What's the likely rationale?</li>
+  </ol>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>Mini-Case · Electrolux</div><div>43</div></div>
+</section>
+
+<!-- 44 · TOOL 10 -->
+<section class="slide" data-ov="◆ Tool — CTA Accumulation Tracker" data-tool="t10">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">TOOL 10</span><span class="dot"></span><span class="muted">CTA Accumulation Tracker · bonus</span></div>
+  <div class="console">
+   <div class="console-bar"><span class="lamp"></span><span class="name">Watch the CTA build period by period — then liquidate to realize it</span><span class="hint">move the rates, then liquidate</span><span class="tag">tracker</span></div>
+   <div class="console-body">
+    <div class="console-controls">
+     <div class="ctl"><label>Q1 rate ₺/€ <span class="v" id="t10r1v">5.40</span></label><input type="range" id="t10r1" min="4.6" max="7.5" value="5.4" step="0.05"></div>
+     <div class="ctl"><label>Q2 rate ₺/€ <span class="v" id="t10r2v">5.70</span></label><input type="range" id="t10r2" min="4.6" max="7.5" value="5.7" step="0.05"></div>
+     <div class="ctl"><label>Q3 rate ₺/€ <span class="v" id="t10r3v">6.10</span></label><input type="range" id="t10r3" min="4.6" max="7.5" value="6.1" step="0.05"></div>
+     <div class="ctl"><label>Q4 rate ₺/€ <span class="v" id="t10r4v">6.00</span></label><input type="range" id="t10r4" min="4.6" max="7.5" value="6" step="0.05"></div>
+     <div style="display:flex;gap:8px"><button class="btn primary" id="t10liq" style="flex:1">Liquidate subsidiary</button><button class="btn ghost" id="t10reset">↺</button></div>
+     <div id="t10readout" class="readout"></div>
+    </div>
+    <div class="console-stage">
+     <canvas class="viz" id="t10cv"></canvas>
+     <div class="legend"><span>net exposed ₺72.8 m · base ₺5.2000 → €14.0 m</span><span><i style="background:var(--coral)"></i>CTA (equity) until exit</span></div>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>Tool · CTA Tracker</div><div>44</div></div>
+</section>
+
+<!-- 45 · SUMMARY -->
+<section class="slide" data-ov="Summary points">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">RECAP</span><span class="dot"></span><span class="muted">The five things to keep</span></div>
+  <h2 class="title">Summary points</h2>
+  <div class="two" style="margin-top:12px">
+   <ul class="pts" style="margin:0">
+    <li><b>Translation exposure</b> arises from restating foreign-currency statements into the parent's reporting currency for consolidation.</li>
+    <li>A subsidiary's <b>functional currency</b> — the dominant currency of its operations — decides whether you <b>remeasure</b> (→ income) or <b>translate</b> (→ CTA).</li>
+    <li>Two methods: <b>current rate</b> (all assets/liabilities at current rate → CTA) and <b>temporal</b> (monetary at current, non-monetary at historical → income).</li>
+   </ul>
+   <ul class="pts gold" style="margin:0">
+    <li>Translation gains/losses can differ from operating ones in both <b>magnitude and direction</b> — sometimes arbitrarily.</li>
+    <li>The main management tool is a <b>balance sheet hedge</b>: equal exposed assets and liabilities. But you usually <b>can't</b> hedge transaction and translation exposure at once — most firms protect <b>earnings</b> first.</li>
+   </ul>
+  </div>
+  <div class="callout" style="margin-top:16px"><div class="k">The throughline</div><p>Translation never moves a single unit of cash. It moves the <b>number reported</b> for that cash — and because markets, lenders, and bonuses respond to numbers, the measurement itself becomes something to manage.</p></div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>Chapter 11 · Translation Exposure</div><div>45</div></div>
+</section>
+
+<!-- 46 · GLOSSARY I -->
+<section class="slide" data-ov="Key terms · 1 of 2">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">GLOSSARY</span><span class="dot"></span><span class="muted">Key terms · 1 of 2</span></div>
+  <h2 class="title">The vocabulary</h2>
+  <dl class="gloss" style="margin-top:14px">
+   <div class="gterm"><dt>Translation exposure</dt><dd>The potential for an accounting-derived change in owners' equity from exchange-rate changes when foreign statements are consolidated.</dd></div>
+   <div class="gterm"><dt>Functional currency</dt><dd>The currency of the primary economic environment in which a foreign subsidiary operates and generates cash.</dd></div>
+   <div class="gterm"><dt>Reporting currency</dt><dd>The single currency in which the parent prepares and consolidates its financial statements (Aidan: the euro).</dd></div>
+   <div class="gterm"><dt>Current rate method</dt><dd>Translates all assets and liabilities at the current exchange rate; the imbalance accumulates in the CTA (equity).</dd></div>
+   <div class="gterm"><dt>Temporal / monetary–nonmonetary method</dt><dd>Monetary accounts at the current rate, non-monetary at historical; the imbalance flows to current income.</dd></div>
+   <div class="gterm"><dt>Cumulative translation adjustment (CTA)</dt><dd>The separate equity reserve where current-rate translation gains and losses accumulate until the unit is sold.</dd></div>
+  </dl>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>Chapter 11 · Glossary</div><div>46</div></div>
+</section>
+
+<!-- 47 · GLOSSARY II -->
+<section class="slide" data-ov="Key terms · 2 of 2">
+ <div class="pad">
+  <div class="eyebrow"><span class="chip">GLOSSARY</span><span class="dot"></span><span class="muted">Key terms · 2 of 2</span></div>
+  <h2 class="title">The vocabulary, continued</h2>
+  <dl class="gloss" style="margin-top:14px">
+   <div class="gterm"><dt>Exposed account</dt><dd>An account translated at the current rate, so its reporting-currency value changes when the exchange rate moves.</dd></div>
+   <div class="gterm"><dt>Net exposed assets</dt><dd>Exposed assets minus exposed liabilities. Positive = long the currency; negative = short.</dd></div>
+   <div class="gterm"><dt>Balance sheet hedge (money-market hedge)</dt><dd>Using foreign-currency borrowing to set exposed assets equal to exposed liabilities, reducing accounting exposure.</dd></div>
+   <div class="gterm"><dt>Hoover Hedge</dt><dd>Matching a long-term foreign-currency equity investment with a long-term foreign-currency liability (often a bullet loan).</dd></div>
+   <div class="gterm"><dt>Integrated vs. self-sustaining entity</dt><dd>An extension of the parent vs. a unit operating independently in its local economy (IFRS terms).</dd></div>
+   <div class="gterm"><dt>Hyperinflation country</dt><dd>Under U.S. practice, one with cumulative three-year inflation of 100%+ — triggering remeasurement (not under IFRS).</dd></div>
+  </dl>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>Chapter 11 · Glossary</div><div>47</div></div>
+</section>
+
+<!-- 48 · CLOSING -->
+<section class="slide dark" data-ov="Closing">
+ <div class="pad" style="justify-content:center">
+  <div class="brandrow"><span class="bar"></span>FIRE 473 · International Finance<span class="bar"></span></div>
+  <div class="spacer"></div>
+  <h1 class="title" style="font-size:60px">Translation moves the<br><span style="color:var(--teal-glow)">number</span>, not the cash.</h1>
+  <p class="lead" style="margin-top:18px;max-width:760px">Chapter 11 complete — from consolidation and functional currency, through the current-rate and temporal methods, to balance-sheet hedges, McDonald's swaps, and Electrolux's deliberate choice to leave translation unhedged.</p>
+  <div class="spacer"></div>
+  <div class="row" style="gap:10px"><span class="pill gold">10 live tools explored</span><span class="pill teal" style="background:rgba(255,255,255,.08);color:#cfe9e9;border-color:rgba(111,214,218,.2)">Press O to revisit any slide</span><span class="pill teal" style="background:rgba(255,255,255,.08);color:#cfe9e9;border-color:rgba(111,214,218,.2)">Thank you</span></div>
+ </div>
+ <div class="foot"><div class="l"><span class="sq"></span>FIRE 473 · International Finance</div><div>Chapter 11 · Translation Exposure</div></div>
+</section>
+
+<!--SLIDES--></div></div>
+
+<div id="nav">
+  <button id="navPrev" title="Previous (←)">‹</button>
+  <button id="navOv" title="Overview (O)">▦</button>
+  <button id="navNext" title="Next (→)">›</button>
+</div>
+<div id="counter"><b id="cNow">1</b> / <span id="cTot">1</span></div>
+<div id="hint">← →  navigate   ·   O  overview   ·   F  fullscreen</div>
+
+<div id="overview">
+  <button class="ovclose" id="ovClose">✕</button>
+  <h3>Chapter 11 · Translation Exposure — Slide Map</h3>
+  <p>Click any slide to jump there. Gold = live interactive tool.</p>
+  <div id="ovgrid"></div>
+</div>
+
+<script>
+/* ============================================================
+   ENGINE: scaling · navigation · overview · tool dispatch
+   ============================================================ */
+const PAL={ocean:'#016064',oceanDeep:'#013a3d',night:'#04282b',teal:'#178a8f',bright:'#2bb3b8',glow:'#6fd6da',
+  foam:'#e3f1f1',ink:'#0c2426',inkSoft:'#3c5658',inkFaint:'#6d8688',line:'#cfe3e3',gold:'#e9a93c',goldDeep:'#c4831f',
+  coral:'#e0604c',sea:'#1f9e72',sky:'#4ba8cf',paper:'#ffffff'};
+
+/* ---- number helpers ---- */
+const NF=new Intl.NumberFormat('en-US');
+const fmt=(n,d=0)=>{const x=Math.abs(n)<1e-9?0:n;return x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});};
+const eur=(n,d=0)=>(n<0?'−€':'€')+fmt(Math.abs(n),d);
+const pct=(n,d=1)=>(n>0?'+':'')+n.toFixed(d)+'%';
+const money=(s,n,d=0)=>(n<0?'−'+s:s)+fmt(Math.abs(n),d);
+
+/* ---- scaling ---- */
+function rescale(){
+  const m=24,vw=innerWidth-m,vh=innerHeight-m;
+  const s=Math.min(vw/1320,vh/742,1.55);
+  document.getElementById('deck').style.transform='scale('+s+')';
+}
+addEventListener('resize',rescale);
+
+/* ---- canvas crisp setup (supersampled for up to 1.55x zoom) ---- */
+function setupCanvas(cv){
+  const SS=2;const r=cv.getBoundingClientRect();
+  const w=Math.max(2,Math.round(r.width)),h=Math.max(2,Math.round(r.height));
+  cv.width=w*SS;cv.height=h*SS;const ctx=cv.getContext('2d');ctx.setTransform(SS,0,0,SS,0,0);
+  return {ctx,w,h};
+}
+function roundRect(ctx,x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+
+/* ---- slide engine ---- */
+let slides=[],cur=0;const tools={},inited={};
+function build(){
+  slides=Array.from(document.querySelectorAll('.slide'));
+  document.getElementById('cTot').textContent=slides.length;
+  // overview grid
+  const g=document.getElementById('ovgrid');g.innerHTML='';
+  slides.forEach((sl,i)=>{
+    const c=document.createElement('div');c.className='ovcard'+(sl.dataset.tool?' istool':'');
+    c.innerHTML='<div class="nn">'+(sl.dataset.tool?'◆ ':'')+String(i+1).padStart(2,'0')+'</div><div class="tt">'+(sl.dataset.ov||'Slide')+'</div>';
+    c.onclick=()=>{go(i);closeOv();};g.appendChild(c);
+  });
+  go(0);
+}
+function go(i){
+  i=Math.max(0,Math.min(slides.length-1,i));
+  slides[cur]&&slides[cur].classList.remove('active');
+  cur=i;const sl=slides[cur];sl.classList.add('active');
+  document.getElementById('cNow').textContent=i+1;
+  document.getElementById('progress').style.width=((i)/(slides.length-1)*100)+'%';
+  const t=sl.dataset.tool;
+  if(t&&tools[t]&&!inited[t]){inited[t]=true;try{tools[t](sl);}catch(e){console.error('tool',t,e);}}
+  else if(t&&sl._redraw){try{sl._redraw();}catch(e){}}
+}
+function next(){go(cur+1);}function prev(){go(cur-1);}
+function openOv(){document.getElementById('overview').classList.add('show');}
+function closeOv(){document.getElementById('overview').classList.remove('show');}
+document.getElementById('navNext').onclick=next;
+document.getElementById('navPrev').onclick=prev;
+document.getElementById('navOv').onclick=openOv;
+document.getElementById('ovClose').onclick=closeOv;
+document.getElementById('counter').onclick=openOv;
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();next();}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev();}
+  else if(e.key==='Home'){go(0);}else if(e.key==='End'){go(slides.length-1);}
+  else if(e.key==='o'||e.key==='O'){document.getElementById('overview').classList.contains('show')?closeOv():openOv();}
+  else if(e.key==='Escape'){closeOv();}
+  else if(e.key==='f'||e.key==='F'){if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen();}
+});
+
+/* ============================================================
+   TOOLS  (each: tools['key']=function(slideEl){...})
+   ============================================================ */
+/* shared: wire a segmented button group */
+function seg(box,initial,cb){
+  if(!box)return{set:function(){}};
+  const bs=Array.prototype.slice.call(box.querySelectorAll('button'));
+  function set(v){bs.forEach(function(b){b.classList.toggle('on',b.dataset.v===v);});cb(v);}
+  bs.forEach(function(b){b.onclick=function(){set(b.dataset.v);};});
+  if(initial!=null)set(initial);
+  return{set:set};
+}
+function fillRange(el,min,max){el.style.setProperty('--fill',((el.value-min)/(max-min)*100)+'%');}
+
+/* ===================== TOOL 1 · Consolidation Explorer ===================== */
+tools['t1']=function(sl){
+  const ENT={
+    ireland:{flag:'\uD83C\uDDEE\uD83C\uDDEA',name:'Aidan Ireland',type:'Domestic subsidiary',cur:'Euro (EUR)',fn:'Euro',foreign:'No \u2014 keeps reporting-currency books',treat:'No translation',col:PAL.ocean,
+      detail:'Books are already in euros (the reporting currency), so Ireland is not a foreign entity. Any foreign-currency trade books ordinary FX gains/losses under Chapter 10 \u2014 nothing to translate.'},
+    malaysia:{flag:'\uD83C\uDDF2\uD83C\uDDFE',name:'Aidan Malaysia',type:'Integrated foreign entity',cur:'Ringgit (MYR)',fn:'Euro  (the surprise)',foreign:'Yes',treat:'Remeasure \u2192 income',col:PAL.gold,
+      detail:'Keeps ringgit books, but its primary economic environment is euro-driven (buys & prices off euro costs). Functional = reporting currency \u2192 ringgit items are REMEASURED, and the differences run through consolidated NET INCOME.'},
+    turkey:{flag:'\uD83C\uDDF9\uD83C\uDDF7',name:'Aidan Turkey',type:'Distinct & separable',cur:'Lira (TRY)',fn:'Turkish lira',foreign:'Yes',treat:'Translate \u2192 CTA',col:PAL.bright,
+      detail:'Operates independently in its own market; lira-functional. Functional \u2260 reporting \u2192 statements are TRANSLATED, and the differences accumulate in the CTA \u2014 an equity reserve in other comprehensive income.'}
+  };
+  const order=['ireland','malaysia','turkey'];
+  let active='turkey';
+  const btnBox=sl.querySelector('#t1btns'),card=sl.querySelector('#t1card'),stage=sl.querySelector('#t1stage');
+  order.forEach(function(k){
+    const b=document.createElement('button');b.className='btn ghost';b.style.justifyContent='flex-start';b.style.textAlign='left';
+    b.innerHTML=ENT[k].flag+'  '+ENT[k].name;
+    b.onclick=function(){active=k;render();};
+    btnBox.appendChild(b);
+  });
+  function render(){
+    Array.prototype.slice.call(btnBox.children).forEach(function(b,i){
+      const on=order[i]===active;b.className='btn '+(on?'primary':'ghost');b.style.justifyContent='flex-start';b.style.textAlign='left';
+    });
+    const e=ENT[active];
+    card.innerHTML='<div class="rk" style="color:'+e.col+'">'+e.type+'</div>'+
+      '<div class="rv" style="font-size:21px">'+e.treat+'</div>'+
+      '<div style="margin-top:8px;font-size:13px;color:#cfe9e9;line-height:1.5"><b style="color:#fff">Functional currency:</b> '+e.fn+'<br><b style="color:#fff">Foreign entity?</b> '+e.foreign+'</div>'+
+      '<div style="margin-top:8px;font-size:12.5px;color:#a9d4d4;line-height:1.5">'+e.detail+'</div>';
+    stage.innerHTML=diagram();
+  }
+  function box(x,y,w,h,fill,stroke,sw,o){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="12" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'" opacity="'+o+'"/>';}
+  function diagram(){
+    const W=600,H=360;let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="font-family:var(--sans)">';
+    const px=300,py=64;const cy=200;const cxs=[90,300,510];
+    cxs.forEach(function(cx){s+='<path d="M'+px+' '+(py+56)+' C '+px+' '+(cy-40)+', '+cx+' '+(cy-60)+', '+cx+' '+(cy-12)+'" fill="none" stroke="'+PAL.line+'" stroke-width="2"/>';});
+    s+=box(px-80,py,160,56,'#ffffff',PAL.ocean,2.5,1);
+    s+='<text x="'+px+'" y="'+(py+24)+'" text-anchor="middle" font-size="16" font-weight="800" fill="'+PAL.oceanDeep+'">Aidan Corporation</text>';
+    s+='<text x="'+px+'" y="'+(py+43)+'" text-anchor="middle" font-size="12" fill="'+PAL.inkFaint+'">Ireland \u00b7 reports in EUR (IFRS)</text>';
+    order.forEach(function(k,i){
+      const e=ENT[k],cx=cxs[i],on=k===active,bw=170,bh=120,bx=cx-bw/2,by=cy-12;
+      s+=box(bx,by,bw,bh,'#ffffff',e.col,on?4:1.5,on?1:0.5);
+      if(on)s+='<rect x="'+(bx-4)+'" y="'+(by-4)+'" width="'+(bw+8)+'" height="'+(bh+8)+'" rx="15" fill="none" stroke="'+e.col+'" stroke-width="1.5" opacity="0.35"/>';
+      s+='<text x="'+cx+'" y="'+(by+30)+'" text-anchor="middle" font-size="22">'+e.flag+'</text>';
+      s+='<text x="'+cx+'" y="'+(by+54)+'" text-anchor="middle" font-size="14" font-weight="800" fill="'+PAL.oceanDeep+'" opacity="'+(on?1:0.6)+'">'+e.name+'</text>';
+      s+='<text x="'+cx+'" y="'+(by+74)+'" text-anchor="middle" font-size="11.5" fill="'+PAL.inkSoft+'" opacity="'+(on?1:0.6)+'">'+e.cur+'</text>';
+      s+='<rect x="'+(cx-72)+'" y="'+(by+86)+'" width="144" height="24" rx="7" fill="'+e.col+'" opacity="'+(on?1:0.45)+'"/>';
+      s+='<text x="'+cx+'" y="'+(by+102)+'" text-anchor="middle" font-size="11.5" font-weight="700" fill="'+(k==='malaysia'?'#3a2a08':'#ffffff')+'">'+e.treat+'</text>';
+    });
+    s+='</svg>';return s;
+  }
+  render();sl._redraw=render;
+};
+
+/* ===================== TOOL 2 · Method Decision Engine ===================== */
+tools['t2']=function(sl){
+  const st={q1:null,q2:null};
+  const q1=sl.querySelector('#t2q1'),q2=sl.querySelector('#t2q2'),q2hint=sl.querySelector('#t2q2hint'),result=sl.querySelector('#t2result'),stage=sl.querySelector('#t2stage');
+  const s1=seg(q1,null,function(v){st.q1=v;if(v==='yes')st.q2=null;render();});
+  const s2=seg(q2,null,function(v){st.q2=v;render();});
+  sl.querySelectorAll('[data-sc]').forEach(function(b){b.onclick=function(){
+    const sc=b.dataset.sc;
+    if(sc==='turkey'){st.q1='yes';st.q2=null;s1.set('yes');}
+    else if(sc==='malaysia'){st.q1='no';st.q2='yes';s1.set('no');s2.set('yes');}
+    else{st.q1='no';st.q2='no';s1.set('no');s2.set('no');}
+    render();
+  };});
+  function outcome(){
+    if(st.q1==='yes')return{key:'current',title:'Current rate method',where:'Translation gains/losses \u2192 CTA (equity)',col:PAL.bright,
+      note:'Local currency is the functional currency \u2192 translate the statements; the imbalance accumulates in the Cumulative Translation Adjustment.'};
+    if(st.q1==='no'&&st.q2==='yes')return{key:'temporal',title:'Temporal method (remeasurement)',where:'Remeasurement gains/losses \u2192 net income',col:PAL.coral,
+      note:'The parent\u2019s reporting currency is the functional currency \u2192 remeasure; differences run through consolidated earnings.'};
+    if(st.q1==='no'&&st.q2==='no')return{key:'two',title:'Two-step: remeasure, then translate',where:'Remeasure \u2192 income, then translate \u2192 CTA',col:PAL.gold,
+      note:'A third currency is functional \u2192 first remeasure into that functional currency (temporal), then translate the functional-currency statements into the euro (current rate).'};
+    return null;
+  }
+  function render(){
+    if(st.q1==='yes'){q2hint.textContent='Not needed \u2014 the local currency is already functional.';q2.style.opacity=0.4;q2.style.pointerEvents='none';}
+    else{q2hint.textContent='Is the parent\u2019s reporting currency (\u20ac) the functional currency?';q2.style.opacity=1;q2.style.pointerEvents='auto';}
+    const o=outcome();
+    if(!o){result.innerHTML='<div class="rk">Result</div><div class="rs" style="margin-top:6px">Answer the questions \u2014 or tap a scenario \u2014 to route to a method.</div>';}
+    else{result.innerHTML='<div class="rk" style="color:'+o.col+'">Method</div><div class="rv" style="font-size:20px">'+o.title+'</div><div class="rs" style="margin-top:6px"><b style="color:'+o.col+'">'+o.where+'</b></div><div class="rs" style="margin-top:6px;color:#a9d4d4">'+o.note+'</div>';}
+    stage.innerHTML=flow(o);
+  }
+  function diamond(cx,cy,w,h,on,col,t1,t2){
+    let s='<polygon points="'+cx+','+(cy-h/2)+' '+(cx+w/2)+','+cy+' '+cx+','+(cy+h/2)+' '+(cx-w/2)+','+cy+'" fill="#fff" stroke="'+(on?col:PAL.line)+'" stroke-width="'+(on?3:1.8)+'"/>';
+    s+='<text x="'+cx+'" y="'+(cy-2)+'" text-anchor="middle" font-size="11.5" font-weight="700" fill="'+PAL.oceanDeep+'">'+t1+'</text>';
+    if(t2)s+='<text x="'+cx+'" y="'+(cy+13)+'" text-anchor="middle" font-size="10.5" fill="'+PAL.inkSoft+'">'+t2+'</text>';
+    return s;
+  }
+  function rbox(x,y,w,h,on,col,t1,t2){
+    let s='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="10" fill="'+(on?col:'#fff')+'" stroke="'+col+'" stroke-width="'+(on?2.5:1.5)+'" opacity="'+(on?1:0.55)+'"/>';
+    const tc=on?(col===PAL.gold?'#3a2a08':'#fff'):PAL.oceanDeep;
+    s+='<text x="'+(x+w/2)+'" y="'+(y+(t2?20:25))+'" text-anchor="middle" font-size="12.5" font-weight="800" fill="'+tc+'">'+t1+'</text>';
+    if(t2)s+='<text x="'+(x+w/2)+'" y="'+(y+37)+'" text-anchor="middle" font-size="10.5" fill="'+(on?(col===PAL.gold?'#5a3f10':'#eafafa'):PAL.inkSoft)+'">'+t2+'</text>';
+    return s;
+  }
+  function edge(x1,y1,x2,y2,on,label,lx,ly){
+    let s='<path d="M'+x1+' '+y1+' L '+x2+' '+y2+'" stroke="'+(on?PAL.goldDeep:PAL.line)+'" stroke-width="'+(on?3:1.8)+'" fill="none" marker-end="url(#ar2'+(on?'on':'')+')"/>';
+    if(label)s+='<text x="'+lx+'" y="'+ly+'" text-anchor="middle" font-size="11" font-weight="700" fill="'+(on?PAL.goldDeep:PAL.inkFaint)+'">'+label+'</text>';
+    return s;
+  }
+  function flow(o){
+    const W=600,H=360;const ok=o?o.key:'';
+    let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="font-family:var(--sans)">';
+    s+='<defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="'+PAL.line+'"/></marker><marker id="ar2on" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="'+PAL.goldDeep+'"/></marker></defs>';
+    s+=edge(300,40,300,66,o!=null,'',0,0);
+    s+=rbox(230,16,140,26,o!=null,PAL.ocean,'Start \u2014 foreign entity','');
+    s+=diamond(300,108,200,72,st.q1!=null,PAL.ocean,'Local currency','= functional?');
+    s+=edge(200,108,120,150,st.q1==='yes','YES',150,138);
+    s+=rbox(40,150,160,52,ok==='current',PAL.bright,'Current rate','translate \u2192 CTA');
+    s+=edge(400,108,470,150,st.q1==='no','NO',440,138);
+    s+=diamond(480,196,180,68,st.q2!=null&&st.q1==='no',PAL.ocean,'\u20ac (parent)','= functional?');
+    s+=edge(480,230,380,272,st.q2==='yes','YES',440,260);
+    s+=rbox(280,272,180,52,ok==='temporal',PAL.coral,'Temporal','remeasure \u2192 income');
+    s+=edge(560,210,560,272,st.q2==='no','NO',578,245);
+    s+=rbox(478,272,116,52,ok==='two',PAL.gold,'Two-step','remeasure+translate');
+    s+='</svg>';return s;
+  }
+  render();sl._redraw=render;
+};
+
+/* ===================== TOOL 3 · Income Translation Simulator ===================== */
+tools['t3']=function(sl){
+  const IRL=400,MYB=108.9,TRB=143.3;
+  const cv=sl.querySelector('#t3cv'),out=sl.querySelector('#t3readout');
+  const ctrl={myG:sl.querySelector('#t3myG'),myF:sl.querySelector('#t3myF'),trG:sl.querySelector('#t3trG'),trF:sl.querySelector('#t3trF')};
+  const val={myG:sl.querySelector('#t3myGv'),myF:sl.querySelector('#t3myFv'),trG:sl.querySelector('#t3trGv'),trF:sl.querySelector('#t3trFv')};
+  function pctlbl(x){return (x>0?'+':'')+x+'%';}
+  Object.keys(ctrl).forEach(function(k){ctrl[k].oninput=function(){val[k].textContent=pctlbl(+ctrl[k].value);fillRange(ctrl[k],+ctrl[k].min,+ctrl[k].max);draw();};});
+  sl.querySelector('#t3reset').onclick=function(){ctrl.myG.value=0;ctrl.myF.value=0;ctrl.trG.value=10;ctrl.trF.value=-15;Object.keys(ctrl).forEach(function(k){ctrl[k].oninput();});};
+  function unit(base,g,f){const ag=base*(1+g/100);const af=ag*(1+f/100);return{base:base,growth:ag-base,fx:af-ag,total:af};}
+  function draw(){
+    const my=unit(MYB,+ctrl.myG.value,+ctrl.myF.value),tr=unit(TRB,+ctrl.trG.value,+ctrl.trF.value);
+    const total=IRL+my.total+tr.total;
+    const fxNeutral=IRL+MYB*(1+ctrl.myG.value/100)+TRB*(1+ctrl.trG.value/100);
+    const fxEff=total-fxNeutral;
+    const bars=[{n:'Ireland',u:{base:IRL,growth:0,fx:0,total:IRL}},{n:'Malaysia',u:my},{n:'Turkey',u:tr},{n:'Consolidated',u:{base:total,growth:0,fx:0,total:total},cons:true}];
+    const o=setupCanvas(cv),ctx=o.ctx,W=o.w,H=o.h;ctx.clearRect(0,0,W,H);
+    const padL=46,padR=16,padT=18,padB=42,cw=W-padL-padR,ch=H-padT-padB;
+    const maxV=Math.max(700,total*1.05,fxNeutral*1.05);
+    const y0=padT+ch;
+    ctx.strokeStyle=PAL.line;ctx.lineWidth=1;ctx.fillStyle=PAL.inkFaint;ctx.font='10px monospace';ctx.textAlign='right';
+    for(var gy=0;gy<=maxV;gy+=200){var yy=y0-gy/maxV*ch;ctx.beginPath();ctx.moveTo(padL,yy);ctx.lineTo(padL+cw,yy);ctx.stroke();ctx.fillText('\u20ac'+gy,padL-5,yy+3);}
+    const n=bars.length,slot=cw/n,bw=Math.min(78,slot*0.5);
+    bars.forEach(function(b,i){
+      const cx=padL+slot*i+slot/2,u=b.u;
+      const baseH=u.base/maxV*ch;
+      ctx.fillStyle=PAL.ocean;roundRect(ctx,cx-bw/2,y0-baseH,bw,baseH,5);ctx.fill();
+      if(!b.cons){
+        var topY=y0-baseH;
+        [['growth',u.growth],['fx',u.fx]].forEach(function(p){
+          var v=p[1];if(Math.abs(v)<0.05)return;var hh=Math.abs(v)/maxV*ch;
+          if(v>=0){ctx.fillStyle=p[0]==='growth'?PAL.sea:PAL.glow;ctx.fillRect(cx-bw/2,topY-hh,bw,hh);topY-=hh;}
+          else{ctx.fillStyle=p[0]==='fx'?PAL.coral:'#f0a08e';ctx.fillRect(cx-bw/2,topY,bw,hh);topY+=hh;}
+        });
+      }
+      ctx.fillStyle=PAL.oceanDeep;ctx.font='bold 12px monospace';ctx.textAlign='center';
+      ctx.fillText('\u20ac'+u.total.toFixed(0),cx,y0-u.total/maxV*ch-7);
+      ctx.fillStyle=b.cons?PAL.oceanDeep:PAL.inkSoft;ctx.font=(b.cons?'bold ':'')+'11.5px var(--sans)';
+      ctx.fillText(b.n,cx,y0+15);
+    });
+    var cxC=padL+slot*(n-1)+slot/2;var yN=y0-fxNeutral/maxV*ch;
+    ctx.setLineDash([5,4]);ctx.strokeStyle=PAL.goldDeep;ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(cxC-bw/2-6,yN);ctx.lineTo(cxC+bw/2+6,yN);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=PAL.goldDeep;ctx.font='9.5px monospace';ctx.textAlign='right';ctx.fillText('FX-neutral',cxC-bw/2-9,yN+3);
+    out.innerHTML='<div class="rk">Consolidated pre-tax income</div><div class="rv">\u20ac'+total.toFixed(1)+'m</div><div class="rs" style="margin-top:4px">FX effect on the total: <b style="color:'+(fxEff>=0?'#6fe0b0':'#ff9b86')+'">'+(fxEff>=0?'+':'\u2212')+'\u20ac'+Math.abs(fxEff).toFixed(1)+'m</b></div><div class="rs" style="margin-top:3px;color:#a9d4d4">Local growth can lift earnings while currency quietly '+(fxEff<0?'strips them back':'adds to them')+'.</div>';
+  }
+  Object.keys(ctrl).forEach(function(k){val[k].textContent=pctlbl(+ctrl[k].value);fillRange(ctrl[k],+ctrl[k].min,+ctrl[k].max);});
+  draw();sl._redraw=draw;
+};
+
+/* ===================== TOOL 4 · Current vs Temporal Calculator ===================== */
+tools['t4']=function(sl){
+  const BS={cash:10600,ar:30200,inv:20400,ppe:40800,ap:8000,std:10600,ltd:10600};
+  const before=5.2;
+  const cv=sl.querySelector('#t4cv'),out=sl.querySelector('#t4readout'),note=sl.querySelector('#t4note');
+  const rate=sl.querySelector('#t4rate'),ratev=sl.querySelector('#t4ratev');
+  let method='current';
+  seg(sl.querySelector('#t4method'),'current',function(v){method=v;draw();});
+  rate.oninput=function(){ratev.textContent=(+rate.value).toFixed(2);fillRange(rate,+rate.min,+rate.max);draw();};
+  sl.querySelector('#t4reset').onclick=function(){rate.value=6;rate.oninput();};
+  function figs(after){
+    const expA=method==='current'?(BS.cash+BS.ar+BS.inv+BS.ppe):(BS.cash+BS.ar);
+    const shA=method==='current'?0:(BS.inv+BS.ppe);
+    const expL=BS.ap+BS.std+BS.ltd;
+    const net=expA-expL;
+    const loss=net*1000*(1/before-1/after);
+    return{expA:expA,shA:shA,expL:expL,net:net,loss:loss,beforeVal:net*1000/before,afterVal:net*1000/after};
+  }
+  function draw(){
+    const after=+rate.value,f=figs(after);
+    const o=setupCanvas(cv),ctx=o.ctx,W=o.w,H=o.h;ctx.clearRect(0,0,W,H);
+    const m=16;var y=14;
+    ctx.font='bold 11px var(--sans)';ctx.fillStyle=PAL.inkSoft;ctx.textAlign='left';
+    ctx.fillText('What is exposed under the '+(method==='current'?'current rate':'temporal')+' method (\u20ba000):',m,y);
+    y+=10;const barY=y,barH=26,totA=f.expA+f.shA,bw=W-2*m;
+    var ex=f.expA/totA*bw;
+    ctx.fillStyle=PAL.coral;roundRect(ctx,m,barY,ex,barH,5);ctx.fill();
+    if(f.shA>0){ctx.fillStyle=PAL.teal;roundRect(ctx,m+ex,barY,bw-ex,barH,5);ctx.fill();}
+    ctx.fillStyle='#fff';ctx.font='bold 11px monospace';ctx.textAlign='center';
+    ctx.fillText('exposed '+f.expA.toLocaleString(),m+ex/2,barY+17);
+    if(f.shA>0){ctx.fillStyle='#fff';ctx.fillText('shielded '+f.shA.toLocaleString(),m+ex+(bw-ex)/2,barY+17);}
+    const gTop=barY+barH+30,gH=H-gTop-28,gy0=gTop+gH;
+    const maxV=Math.max(f.beforeVal,f.afterVal,1)*1.18;
+    const bx1=W*0.30,bx2=W*0.66,bbw=Math.min(96,W*0.20);
+    ctx.strokeStyle=PAL.line;ctx.beginPath();ctx.moveTo(m,gy0);ctx.lineTo(W-m,gy0);ctx.stroke();
+    [[f.beforeVal,bx1,before],[f.afterVal,bx2,after]].forEach(function(p,i){
+      var hh=p[0]/maxV*gH;ctx.fillStyle=i===0?PAL.ocean:PAL.teal;
+      roundRect(ctx,p[1]-bbw/2,gy0-hh,bbw,hh,6);ctx.fill();
+      ctx.fillStyle=PAL.oceanDeep;ctx.font='bold 13px monospace';ctx.textAlign='center';
+      ctx.fillText('\u20ac'+(p[0]/1e6).toFixed(2)+'m',p[1],gy0-hh-7);
+      ctx.fillStyle=PAL.inkSoft;ctx.font='11px var(--sans)';ctx.fillText((i===0?'Before \u00b7 \u20ba':'After \u00b7 \u20ba')+p[2].toFixed(2),p[1],gy0+16);
+    });
+    var yA=gy0-f.afterVal/maxV*gH,yB=gy0-f.beforeVal/maxV*gH;
+    ctx.strokeStyle=f.loss>=0?PAL.coral:PAL.sea;ctx.lineWidth=2;ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.moveTo(bx1+bbw/2,yB);ctx.lineTo(bx2-bbw/2,yA);ctx.stroke();ctx.setLineDash([]);
+    out.innerHTML='<div class="rk">Net exposed position</div><div class="rv" style="font-size:22px">\u20ba'+f.net.toLocaleString()+'k</div><div class="rs" style="margin-top:6px">Translation '+(f.loss>=0?'loss':'gain')+': <b style="font-size:17px;color:'+(f.loss>=0?'#ff9b86':'#6fe0b0')+'">'+(f.loss>=0?'\u2212':'+')+'\u20ac'+Math.abs(f.loss).toLocaleString(undefined,{maximumFractionDigits:0})+'</b></div>';
+    note.innerHTML=method==='current'?'<b>Current rate:</b> all assets are exposed. At \u20ba6.00 the clean period loss is \u20ac1,866,667 (book exhibit shows \u20ac1.81m, assuming a small prior CTA).':'<b>Temporal:</b> only monetary items are exposed \u2014 inventory & P&E shielded at historical rates. At \u20ba6.00 the loss is \u20ac297,436, and it flows to net income.';
+  }
+  rate.oninput();sl._redraw=draw;
+};
+
+/* ===================== TOOL 5 · Net Exposed Assets Lab ===================== */
+tools['t5']=function(sl){
+  const baseVal=14.0e6;
+  let pos='long',move='depr';
+  const mag=sl.querySelector('#t5mag'),magv=sl.querySelector('#t5magv'),out=sl.querySelector('#t5readout'),cv=sl.querySelector('#t5cv');
+  seg(sl.querySelector('#t5pos'),'long',function(v){pos=v;draw();});
+  seg(sl.querySelector('#t5move'),'depr',function(v){move=v;draw();});
+  mag.oninput=function(){magv.textContent=mag.value+'%';fillRange(mag,+mag.min,+mag.max);draw();};
+  function result(){const gain=(pos==='long')===(move==='appr');const amt=baseVal*(mag.value/100);return{gain:gain,amt:gain?amt:-amt};}
+  function cell(ctx,x,y,w,h,active,gain,label,sign){
+    ctx.fillStyle=active?(gain?PAL.sea:PAL.coral):'#f3f9f9';
+    roundRect(ctx,x,y,w,h,12);ctx.fill();
+    if(!active){ctx.strokeStyle=PAL.line;ctx.lineWidth=1;ctx.stroke();}
+    ctx.fillStyle=active?'#fff':PAL.inkFaint;ctx.textAlign='center';
+    ctx.font='bold 30px var(--sans)';ctx.fillText(sign,x+w/2,y+h/2+2);
+    ctx.font='bold 12px var(--sans)';ctx.fillText(label,x+w/2,y+h-14);
+  }
+  function draw(){
+    const r=result();
+    const o=setupCanvas(cv),ctx=o.ctx,W=o.w,H=o.h;ctx.clearRect(0,0,W,H);
+    const m=18,labW=70,gridX=m+labW,gridY=34,gw=W-gridX-m,gh=H-gridY-58,cwq=gw/2-8,chq=gh/2-8;
+    ctx.fillStyle=PAL.inkSoft;ctx.font='bold 12px var(--sans)';ctx.textAlign='center';
+    ctx.fillText('Currency weakens',gridX+cwq/2,gridY-10);
+    ctx.fillText('Currency strengthens',gridX+cwq+16+cwq/2,gridY-10);
+    ctx.save();ctx.translate(gridX-14,gridY+chq/2);ctx.rotate(-Math.PI/2);ctx.fillText('LONG',0,0);ctx.restore();
+    ctx.save();ctx.translate(gridX-14,gridY+chq+16+chq/2);ctx.rotate(-Math.PI/2);ctx.fillText('SHORT',0,0);ctx.restore();
+    cell(ctx,gridX,gridY,cwq,chq, pos==='long'&&move==='depr', false,'loss','\u2212');
+    cell(ctx,gridX+cwq+16,gridY,cwq,chq, pos==='long'&&move==='appr', true,'gain','+');
+    cell(ctx,gridX,gridY+chq+16,cwq,chq, pos==='short'&&move==='depr', true,'gain','+');
+    cell(ctx,gridX+cwq+16,gridY+chq+16,cwq,chq, pos==='short'&&move==='appr', false,'loss','\u2212');
+    out.innerHTML='<div class="rk">'+(pos==='long'?'Long':'Short')+' \u00d7 '+(move==='depr'?'weaker':'stronger')+' \u00b7 '+mag.value+'%</div><div class="rv" style="color:'+(r.gain?'#6fe0b0':'#ff9b86')+'">'+(r.gain?'+':'\u2212')+'\u20ac'+(Math.abs(r.amt)/1e6).toFixed(2)+'m</div><div class="rs" style="margin-top:4px">Translation '+(r.gain?'gain':'loss')+' on a \u20ac14.0m net exposed position.</div><div class="rs" style="margin-top:3px;color:#a9d4d4">Rule: long + weaker = loss \u00b7 short + weaker = gain.</div>';
+  }
+  mag.oninput();sl._redraw=draw;
+};
+
+/* ===================== TOOL 6 · Balance Sheet Hedge Builder ===================== */
+tools['t6']=function(sl){
+  let method='current';
+  function start(){return method==='current'?72.8:11.6;}
+  const borrow=sl.querySelector('#t6borrow'),bv=sl.querySelector('#t6bv'),out=sl.querySelector('#t6readout'),cv=sl.querySelector('#t6cv');
+  seg(sl.querySelector('#t6method'),'current',function(v){method=v;borrow.max=method==='current'?80:24;if(+borrow.value>+borrow.max)borrow.value=borrow.max;sync();});
+  function loss(net){return net*1e6*(1/5.2-1/6.0);}
+  function sync(){bv.textContent='\u20ba'+(+borrow.value).toFixed(1)+'m';fillRange(borrow,+borrow.min,+borrow.max);draw();}
+  borrow.oninput=sync;
+  sl.querySelector('#t6auto').onclick=function(){borrow.value=start();sync();};
+  function draw(){
+    const B=+borrow.value,S=start();
+    const expA=(method==='current'?102.0:40.8)-B;
+    const expL=29.2+B;
+    const net=expA-expL;
+    const o=setupCanvas(cv),ctx=o.ctx,W=o.w,H=o.h;ctx.clearRect(0,0,W,H);
+    const m=22,gy0=H-44,gh=H-72;const maxV=method==='current'?115:55;
+    ctx.strokeStyle=PAL.line;ctx.beginPath();ctx.moveTo(m,gy0);ctx.lineTo(W-m,gy0);ctx.stroke();
+    const items=[['Exposed assets',Math.max(0,expA),PAL.sea],['Exposed liabilities',expL,PAL.ocean],['Net exposure',net,PAL.gold]];
+    const slot=(W-2*m)/3,bw=Math.min(96,slot*0.5);
+    items.forEach(function(it,i){
+      const cx=m+slot*i+slot/2,v=it[1],hh=Math.abs(v)/maxV*gh;
+      if(v>=0){ctx.fillStyle=it[2];roundRect(ctx,cx-bw/2,gy0-hh,bw,hh,6);ctx.fill();}
+      else{ctx.fillStyle=PAL.coral;roundRect(ctx,cx-bw/2,gy0,bw,hh,6);ctx.fill();}
+      ctx.fillStyle=PAL.oceanDeep;ctx.font='bold 13px monospace';ctx.textAlign='center';
+      ctx.fillText('\u20ba'+v.toFixed(1)+'m',cx,(v>=0?gy0-hh-7:gy0+hh+15));
+      ctx.fillStyle=PAL.inkSoft;ctx.font='11px var(--sans)';ctx.fillText(it[0],cx,gy0+16);
+    });
+    const L=loss(net),hedged=Math.abs(net)<0.05;
+    out.innerHTML='<div class="rk">Net exposure '+(method==='current'?'(current)':'(temporal)')+'</div><div class="rv" style="font-size:22px">\u20ba'+net.toFixed(1)+'m</div><div class="rs" style="margin-top:6px">Loss if lira \u2192 \u20ba6.00: <b style="color:'+(Math.abs(L)<1000?'#6fe0b0':(L>=0?'#ff9b86':'#6fe0b0'))+'">'+(L>=0?'\u2212':'+')+'\u20ac'+Math.abs(L).toLocaleString(undefined,{maximumFractionDigits:0})+'</b></div><div class="rs" style="margin-top:4px;color:'+(hedged?'#6fe0b0':'#a9d4d4')+'">'+(hedged?'\u2713 Fully hedged \u2014 translation effect neutralized.':'Borrow \u20ba'+(S-B).toFixed(1)+'m more to fully hedge.')+'</div>';
+  }
+  sync();sl._redraw=draw;
+};
+
+/* ===================== TOOL 7 · McDonald's Cross-Currency Swap ===================== */
+tools['t7']=function(sl){
+  const st={swap:'off',fx:0,t:0,running:false};
+  const cv=sl.querySelector('#t7cv'),out=sl.querySelector('#t7readout'),note=sl.querySelector('#t7note');
+  const fx=sl.querySelector('#t7fx'),fxv=sl.querySelector('#t7fxv');
+  seg(sl.querySelector('#t7swap'),'off',function(v){st.swap=v;draw();});
+  fx.oninput=function(){st.fx=+fx.value;fxv.textContent=(st.fx>0?'+':'')+st.fx+'%';fillRange(fx,+fx.min,+fx.max);draw();};
+  function dots(ctx,x1,y1,x2,y2,col,phase,n){
+    for(var i=0;i<n;i++){var p=((st.t*0.4)+i/n+phase)%1;var x=x1+(x2-x1)*p,y=y1+(y2-y1)*p;
+      ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill();}
+  }
+  function arrow(ctx,x1,y1,x2,y2,col,w){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+    var a=Math.atan2(y2-y1,x2-x1);ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-10*Math.cos(a-0.4),y2-10*Math.sin(a-0.4));ctx.lineTo(x2-10*Math.cos(a+0.4),y2-10*Math.sin(a+0.4));ctx.closePath();ctx.fill();}
+  function draw(){
+    const o=setupCanvas(cv),ctx=o.ctx,W=o.w,H=o.h;ctx.clearRect(0,0,W,H);
+    const on=st.swap==='on';
+    const usX=W*0.16,ukX=W*0.84,boxY=H*0.26,bw=W*0.24,bh=H*0.32;
+    ctx.fillStyle='#fff';ctx.strokeStyle=PAL.ocean;ctx.lineWidth=2.5;
+    roundRect(ctx,usX-bw/2,boxY,bw,bh,12);ctx.fill();ctx.stroke();
+    roundRect(ctx,ukX-bw/2,boxY,bw,bh,12);ctx.fill();ctx.stroke();
+    ctx.fillStyle=PAL.oceanDeep;ctx.font='bold 14px var(--sans)';ctx.textAlign='center';
+    ctx.fillText("McDonald's U.S.",usX,boxY+24);ctx.fillText("McDonald's UK",ukX,boxY+24);
+    ctx.font='11px var(--sans)';ctx.fillStyle=PAL.inkSoft;
+    ctx.fillText('parent \u00b7 long \u00a3',usX,boxY+42);ctx.fillText('subsidiary',ukX,boxY+42);
+    var fy=boxY+bh+30;
+    arrow(ctx,ukX-bw/2,fy,usX+bw/2,fy,PAL.gold,3);
+    dots(ctx,ukX-bw/2,fy,usX+bw/2,fy,PAL.gold,0,7);
+    ctx.fillStyle=PAL.goldDeep;ctx.font='11px var(--sans)';ctx.textAlign='center';
+    ctx.fillText('royalties + interest + dividends in \u00a3',W/2,fy+18);
+    var ey=boxY-8;
+    ctx.strokeStyle=PAL.bright;ctx.setLineDash([5,4]);ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(usX,boxY);ctx.lineTo(usX,ey);ctx.lineTo(ukX,ey);ctx.lineTo(ukX,boxY);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=PAL.teal;ctx.fillText('U.S. parent\u2019s equity investment in UK (\u00a3-denominated)',W/2,ey-6);
+    if(on){
+      var sx=W/2,sy=boxY+bh/2,sw=W*0.16,sh=42;
+      ctx.fillStyle=PAL.ocean;roundRect(ctx,sx-sw/2,sy-sh/2,sw,sh,9);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 12px var(--sans)';ctx.fillText('SWAP',sx,sy-3);
+      ctx.font='10px var(--sans)';ctx.fillText('pay \u00a3 / receive $',sx,sy+12);
+      arrow(ctx,usX+bw/2,boxY+bh/2-8,sx-sw/2,sy-8,PAL.ocean,2.5);
+      dots(ctx,usX+bw/2,boxY+bh/2-8,sx-sw/2,sy-8,PAL.glow,0.5,4);
+      arrow(ctx,sx-sw/2,sy+10,usX+bw/2,boxY+bh/2+10,PAL.teal,2.5);
+      ctx.fillStyle=PAL.teal;ctx.font='10.5px var(--sans)';ctx.fillText('notional \u00a3 principal \u2194 matches UK equity',W/2,sy+sh/2+18);
+    }
+    var equityHit=100*(st.fx/100);
+    var hedgedHit=on?equityHit*0.06:equityHit;
+    out.innerHTML='<div class="rk">Net \u00a3 exposure (indexed)</div><div class="rv" style="font-size:22px">'+(on?'\u2248 0  (hedged)':'100  (long \u00a3)')+'</div><div class="rs" style="margin-top:6px">If \u00a3 moves '+(st.fx>0?'+':'')+st.fx+'%, equity translation effect: <b style="color:'+(hedgedHit>=0?'#6fe0b0':'#ff9b86')+'">'+(hedgedHit>=0?'+':'\u2212')+Math.abs(hedgedHit).toFixed(1)+'</b></div><div class="rs" style="margin-top:3px;color:#a9d4d4">'+(on?'The swap\u2019s pound outflows offset the inflows; its notional offsets the equity.':'Unhedged: the parent fully feels pound moves on its UK equity.')+'</div>';
+    note.innerHTML=on?'<b>Designated "permanent":</b> intracompany-loan FX runs to CTA, not income.':'Flip the swap on to neutralize all three pound exposures at once.';
+  }
+  function loop(){if(!sl.classList.contains('active')){st.running=false;return;}st.t+=0.03;draw();requestAnimationFrame(loop);}
+  function start2(){if(!st.running){st.running=true;requestAnimationFrame(loop);}}
+  fx.oninput();start2();
+  sl._redraw=function(){start2();};
+};
+
+/* ===================== TOOL 8 · IFRS vs GAAP / Hyperinflation ===================== */
+tools['t8']=function(sl){
+  const infl=sl.querySelector('#t8infl'),inflv=sl.querySelector('#t8inflv'),cv=sl.querySelector('#t8cv'),out=sl.querySelector('#t8out'),read=sl.querySelector('#t8readout');
+  infl.oninput=function(){inflv.textContent=infl.value+'%';fillRange(infl,+infl.min,+infl.max);draw();};
+  sl.querySelectorAll('[data-ij]').forEach(function(b){b.onclick=function(){infl.value=b.dataset.ij;infl.oninput();};});
+  function card(title,col,body){
+    return '<div style="background:#fff;border:1px solid var(--line);border-left:5px solid '+col+';border-radius:12px;padding:12px 14px;display:flex;flex-direction:column"><div style="font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:'+col+';font-weight:700">'+title+'</div><div style="font-size:12.5px;color:var(--ink-soft);line-height:1.45;margin-top:6px">'+body+'</div></div>';
+  }
+  function draw(){
+    const v=+infl.value,hyper=v>=100;
+    const o=setupCanvas(cv),ctx=o.ctx,W=o.w,H=o.h;ctx.clearRect(0,0,W,H);
+    const m=18,trackY=H*0.5,trackH=22,tw=W-2*m,maxI=300;
+    ctx.fillStyle='#eef7f7';roundRect(ctx,m,trackY-trackH/2,tw,trackH,11);ctx.fill();
+    var fillW=v/maxI*tw;ctx.fillStyle=hyper?PAL.coral:PAL.teal;roundRect(ctx,m,trackY-trackH/2,Math.max(2,fillW),trackH,11);ctx.fill();
+    var thx=m+100/maxI*tw;ctx.strokeStyle=PAL.goldDeep;ctx.lineWidth=2.5;ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.moveTo(thx,trackY-trackH/2-12);ctx.lineTo(thx,trackY+trackH/2+12);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=PAL.goldDeep;ctx.font='bold 11px var(--sans)';ctx.textAlign='center';ctx.fillText('100% threshold',thx,trackY-trackH/2-16);
+    ctx.fillStyle=PAL.oceanDeep;ctx.font='bold 13px monospace';ctx.textAlign='left';ctx.fillText('cumulative 3-yr inflation: '+v+'%',m,trackY+trackH/2+24);
+    ctx.fillStyle=hyper?PAL.coral:PAL.sea;ctx.textAlign='right';ctx.font='bold 12px var(--sans)';
+    ctx.fillText(hyper?'HYPERINFLATIONARY':'normal',W-m,trackY+trackH/2+24);
+    out.innerHTML=card('IFRS  \u00b7  IAS 21 / 29',PAL.bright, hyper?'<b>Functional currency retained.</b> Amounts not at the current rate are indexed by a general price index, then translated at the current rate.':'<b>Functional currency used.</b> Determined via a ranked <b>hierarchy</b> of primary & secondary indicators. Current-rate translation \u2192 differences to CTA.')+card('U.S. GAAP  \u00b7  ASC 830',hyper?PAL.coral:PAL.ocean, hyper?'<b>Remeasure</b> as if the reporting currency were functional (temporal). All resulting FX differences go to <b>consolidated net income</b>.':'<b>Functional currency used.</b> Determined from a <b>multitude</b> of factors, not ranked. Current-rate translation \u2192 differences to CTA.');
+    read.innerHTML='<div class="rk">Where they diverge</div><div class="rs" style="margin-top:6px">'+(hyper?'<b style="color:#ff9b86">Above 100%</b>: GAAP forces remeasurement to income; IFRS keeps the functional currency and indexes for inflation.':'<b style="color:#6fe0b0">Below 100%</b>: both translate at the current rate \u2014 the difference is only how the functional currency is <i>determined</i>.')+'</div>';
+  }
+  infl.oninput();sl._redraw=draw;
+};
+
+/* ===================== TOOL 9 · Electrolux Sensitivity Mapper ===================== */
+tools['t9']=function(sl){
+  const DATA=[{c:'USD',v:608,pos:'short'},{c:'EUR',v:321,pos:'short'},{c:'CNY',v:244,pos:'short'},{c:'CLP',v:120,pos:'short'},{c:'THB',v:99,pos:'short'},{c:'CHF',v:-165,pos:'long'},{c:'BRL',v:-213,pos:'long'},{c:'CAD',v:-228,pos:'long'},{c:'GBP',v:-313,pos:'long'},{c:'AUD',v:-319,pos:'long'}];
+  let dir='down',selC='USD';
+  const cv=sl.querySelector('#t9cv'),out=sl.querySelector('#t9readout'),btnbox=sl.querySelector('#t9curbtns');
+  seg(sl.querySelector('#t9dir'),'down',function(v){dir=v;draw();});
+  DATA.forEach(function(d){
+    const b=document.createElement('button');b.className='btn ghost';b.style.padding='6px 9px';b.style.fontSize='12px';b.textContent=d.c;
+    b.onclick=function(){selC=d.c;draw();};btnbox.appendChild(b);
+  });
+  function impact(d){return dir==='down'?d.v:-d.v;}
+  function draw(){
+    Array.prototype.slice.call(btnbox.children).forEach(function(b){b.className='btn '+(b.textContent===selC?'primary':'ghost');b.style.padding='6px 9px';b.style.fontSize='12px';});
+    const o=setupCanvas(cv),ctx=o.ctx,W=o.w,H=o.h;ctx.clearRect(0,0,W,H);
+    const m=12,labW=42,top=14,rowH=(H-top-22)/DATA.length;
+    const maxA=Math.max.apply(null,DATA.map(function(d){return Math.abs(d.v);}));
+    const zeroX=labW+m+(W-labW-2*m-10)*0.5,half=(W-labW-2*m-10)*0.5;
+    ctx.strokeStyle=PAL.line;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(zeroX,top-4);ctx.lineTo(zeroX,top+rowH*DATA.length+2);ctx.stroke();
+    DATA.forEach(function(d,i){
+      const y=top+rowH*i+rowH/2,val=impact(d),len=Math.abs(val)/maxA*half,sel=d.c===selC;
+      ctx.fillStyle=val>=0?PAL.sea:PAL.coral;if(!sel)ctx.globalAlpha=0.5;
+      if(val>=0)roundRect(ctx,zeroX,y-rowH*0.32,len,rowH*0.64,4);else roundRect(ctx,zeroX-len,y-rowH*0.32,len,rowH*0.64,4);
+      ctx.fill();ctx.globalAlpha=1;
+      ctx.fillStyle=sel?PAL.oceanDeep:PAL.inkFaint;ctx.font=(sel?'bold ':'')+'11px monospace';ctx.textAlign='right';ctx.fillText(d.c,labW+m-4,y+3);
+      ctx.textAlign=val>=0?'left':'right';ctx.fillStyle=val>=0?PAL.sea:PAL.coral;ctx.font='bold 10.5px monospace';
+      ctx.fillText((val>=0?'+':'\u2212')+Math.abs(val),val>=0?zeroX+len+4:zeroX-len-4,y+3);
+    });
+    const sd=DATA.filter(function(d){return d.c===selC;})[0],val=impact(sd);
+    const helps=val>=0;
+    out.innerHTML='<div class="rk">'+sd.c+' \u00b7 '+(dir==='down'?'\u221210% (weaker)':'+10% (stronger)')+'</div><div class="rv" style="color:'+(helps?'#6fe0b0':'#ff9b86')+'">'+(helps?'+':'\u2212')+'SEK '+Math.abs(val)+'m</div><div class="rs" style="margin-top:5px">Electrolux is <b>'+(sd.pos==='short'?'short':'long')+'</b> '+sd.c+' \u2014 so a '+(dir==='down'?'weaker':'stronger')+' '+sd.c+' '+(helps?'<b style="color:#6fe0b0">helps</b>':'<b style="color:#ff9b86">hurts</b>')+' consolidated profit.</div><div class="rs" style="margin-top:3px;color:#a9d4d4">USD & EUR are the largest \u2014 a weaker USD/EUR benefits Electrolux.</div>';
+  }
+  draw();sl._redraw=draw;
+};
+
+/* ===================== TOOL 10 · CTA Accumulation Tracker ===================== */
+tools['t10']=function(sl){
+  const NET=72.8e6,BASE_RATE=5.2,baseVal=NET/BASE_RATE;
+  let liq=false;
+  const cv=sl.querySelector('#t10cv'),out=sl.querySelector('#t10readout');
+  const R=[sl.querySelector('#t10r1'),sl.querySelector('#t10r2'),sl.querySelector('#t10r3'),sl.querySelector('#t10r4')];
+  const RV=[sl.querySelector('#t10r1v'),sl.querySelector('#t10r2v'),sl.querySelector('#t10r3v'),sl.querySelector('#t10r4v')];
+  R.forEach(function(r,i){r.oninput=function(){RV[i].textContent=(+r.value).toFixed(2);fillRange(r,+r.min,+r.max);liq=false;draw();};});
+  sl.querySelector('#t10liq').onclick=function(){liq=true;draw();};
+  sl.querySelector('#t10reset').onclick=function(){const d=[5.4,5.7,6.1,6.0];R.forEach(function(r,i){r.value=d[i];r.oninput();});};
+  function draw(){
+    const cta=R.map(function(r){return NET/(+r.value)-baseVal;});
+    const o=setupCanvas(cv),ctx=o.ctx,W=o.w,H=o.h;ctx.clearRect(0,0,W,H);
+    const m=44,top=16,gy0=H-30,gh=gy0-top;
+    const allV=cta.concat([0]);const maxAbs=Math.max.apply(null,allV.map(Math.abs))*1.25||1;
+    function yOf(v){return top+gh/2-(v/maxAbs)*(gh/2);}
+    const zeroY=yOf(0);
+    ctx.strokeStyle=PAL.line;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(m,zeroY);ctx.lineTo(W-12,zeroY);ctx.stroke();
+    ctx.fillStyle=PAL.inkFaint;ctx.font='9.5px monospace';ctx.textAlign='right';
+    ctx.fillText('+\u20ac'+(maxAbs/1e6).toFixed(1)+'m',m-4,top+8);ctx.fillText('\u2212\u20ac'+(maxAbs/1e6).toFixed(1)+'m',m-4,gy0);
+    ctx.fillText('\u20ac0',m-4,zeroY+3);
+    const n=cta.length,slot=(W-m-20)/n;
+    // area path
+    ctx.beginPath();ctx.moveTo(m,zeroY);
+    cta.forEach(function(v,i){var x=m+slot*(i+0.5);ctx.lineTo(x,yOf(v));});
+    ctx.lineTo(m+slot*(n-0.5),zeroY);ctx.closePath();
+    var lastNeg=cta[n-1]<0;ctx.fillStyle=lastNeg?'rgba(224,96,76,.18)':'rgba(31,158,114,.18)';ctx.fill();
+    // line + points
+    ctx.strokeStyle=PAL.teal;ctx.lineWidth=2.5;ctx.beginPath();
+    cta.forEach(function(v,i){var x=m+slot*(i+0.5),y=yOf(v);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();
+    cta.forEach(function(v,i){
+      var x=m+slot*(i+0.5),y=yOf(v);
+      ctx.fillStyle=v<0?PAL.coral:PAL.sea;ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill();
+      ctx.fillStyle=PAL.inkSoft;ctx.font='10px var(--sans)';ctx.textAlign='center';ctx.fillText('Q'+(i+1),x,gy0+14);
+      ctx.fillStyle=v<0?PAL.coral:PAL.sea;ctx.font='bold 10px monospace';ctx.fillText((v<0?'\u2212':'+')+'\u20ac'+(Math.abs(v)/1e6).toFixed(2)+'m',x,y+(v<0?18:-10));
+    });
+    if(liq){
+      var x=m+slot*(n-0.5),y=yOf(cta[n-1]);
+      ctx.strokeStyle=PAL.gold;ctx.setLineDash([4,3]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(W-16,y);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle=PAL.goldDeep;ctx.font='bold 10px var(--sans)';ctx.textAlign='right';ctx.fillText('\u2192 realized in net income',W-16,y-6);
+    }
+    const cur=cta[n-1];
+    out.innerHTML='<div class="rk">CTA balance (equity)</div><div class="rv" style="font-size:22px;color:'+(cur<0?'#ff9b86':'#6fe0b0')+'">'+(cur<0?'\u2212':'+')+'\u20ac'+(Math.abs(cur)/1e6).toFixed(2)+'m</div>'+(liq?'<div class="rs" style="margin-top:6px"><b style="color:#e9a93c">Liquidated:</b> the accumulated CTA is released into the gain/loss on sale \u2014 hitting <b>net income</b> now.</div>':'<div class="rs" style="margin-top:6px">Accumulates quietly in equity as rates move. It never touches earnings\u2026 until the unit is sold.</div>');
+  }
+  R.forEach(function(r,i){RV[i].textContent=(+r.value).toFixed(2);fillRange(r,+r.min,+r.max);});
+  draw();sl._redraw=draw;
+};
+
+
+/* ---- boot ---- */
+rescale();build();
+</script>
+</body>
+</html>
